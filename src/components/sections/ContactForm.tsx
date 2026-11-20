@@ -4,7 +4,13 @@ import { CheckCircle2, Mail, Send, X } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 import Link from "next/link";
 import posthog from "posthog-js";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import { services, siteConfig } from "@/config/site";
 import { cardSurfaceClass } from "@/components/ui/Card";
 import { getEmailHref } from "@/lib/links";
@@ -15,7 +21,9 @@ const inputClass =
 export function ContactForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "success" | "error"
+  >("idle");
   const [message, setMessage] = useState("");
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
 
@@ -50,17 +58,22 @@ export function ContactForm() {
       body: JSON.stringify(Object.fromEntries(formData)),
     }).catch(() => null);
 
-    const result: { error?: string; code?: string; requestId?: string } | null = response
-      ? await response.json().catch(() => null)
-      : null;
+    const result: { error?: string; code?: string; requestId?: string } | null =
+      response ? await response.json().catch(() => null) : null;
 
     if (!response?.ok) {
       setStatus("error");
-      const diagnostic = [result?.code, result?.requestId ? `ref. ${result.requestId}` : ""]
+      const diagnostic = [
+        result?.code,
+        result?.requestId ? `ref. ${result.requestId}` : "",
+      ]
         .filter(Boolean)
         .join(" · ");
-      const errorMessage = result?.error ?? "No pudimos enviar tu consulta. Probá nuevamente.";
-      setMessage(diagnostic ? `${errorMessage} Código: ${diagnostic}.` : errorMessage);
+      const errorMessage =
+        result?.error ?? "No pudimos enviar tu consulta. Probá nuevamente.";
+      setMessage(
+        diagnostic ? `${errorMessage} Código: ${diagnostic}.` : errorMessage,
+      );
       return;
     }
 
@@ -75,125 +88,155 @@ export function ContactForm() {
 
     formRef.current?.reset();
     setStatus("success");
-    setMessage("¡Gracias! Recibimos tu consulta y te responderemos a la brevedad.");
+    setMessage(
+      "¡Gracias! Recibimos tu consulta y te responderemos a la brevedad.",
+    );
     setIsSuccessModalOpen(true);
   }
 
   return (
     <>
       <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-      <aside className={`scroll-reveal reveal-up ${cardSurfaceClass} border-neon-mint/25 p-6 shadow-glow`}>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-neon-mint">
-          Contacto directo
-        </p>
-        <h1 className="mt-4 font-heading text-4xl font-semibold leading-tight text-white">
-          Hablemos de tu próxima etapa digital.
-        </h1>
-        <p className="mt-4 text-base leading-7 text-zinc-400">
-          Contanos qué querés desarrollar o automatizar en tu empresa en Uruguay.
-          Te orientamos sobre una web, una solución con IA o software a medida.
-        </p>
-        <div className="mt-8 grid gap-3">
-          <Link
-            id="whatsapp-CF"
-            href={siteConfig.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => {
-              if (
-                process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim() &&
-                process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim()
-              ) {
-                posthog.capture("whatsapp_contact_started", { placement: "contact_page" });
-              }
-            }}
-            className={`flex min-h-12 items-center gap-3 ${cardSurfaceClass} px-4 text-sm font-semibold text-white transition hover:border-neon-mint/40 hover:bg-ink-850`}
-          >
-            <FaWhatsapp className="size-5 text-neon-mint" aria-hidden="true" />
-            WhatsApp
-          </Link>
-          <Link
-            href={getEmailHref()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`flex min-h-12 items-center gap-3 ${cardSurfaceClass} px-4 text-sm font-semibold text-white transition hover:border-neon-mint/40 hover:bg-ink-850`}
-          >
-            <Mail className="size-5 text-neon-cyan" aria-hidden="true" />
-            {siteConfig.email}
-          </Link>
-        </div>
-      </aside>
+        <aside
+          className={`scroll-reveal reveal-up ${cardSurfaceClass} border-neon-mint/25 p-6 shadow-glow`}
+        >
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-neon-mint">
+            Contacto directo
+          </p>
+          <h1 className="mt-4 font-heading text-4xl font-semibold leading-tight text-white">
+            Hablemos de tu próxima etapa digital.
+          </h1>
+          <p className="mt-4 text-base leading-7 text-zinc-400">
+            Contanos qué querés desarrollar o automatizar en tu empresa en
+            Uruguay. Te orientamos sobre una web, una solución con IA o software
+            a medida.
+          </p>
+          <div className="mt-8 grid gap-3">
+            <Link
+              id="whatsapp-CF"
+              href={siteConfig.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                if (
+                  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim() &&
+                  process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim()
+                ) {
+                  posthog.capture("whatsapp_contact_started", {
+                    placement: "contact_page",
+                  });
+                }
+              }}
+              className={`flex min-h-12 items-center gap-3 ${cardSurfaceClass} px-4 text-sm font-semibold text-white transition hover:border-neon-mint/40 hover:bg-ink-850`}
+            >
+              <FaWhatsapp
+                className="size-5 text-neon-mint"
+                aria-hidden="true"
+              />
+              WhatsApp
+            </Link>
+            <Link
+              href={getEmailHref()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`flex min-h-12 items-center gap-3 ${cardSurfaceClass} px-4 text-sm font-semibold text-white transition hover:border-neon-mint/40 hover:bg-ink-850`}
+            >
+              <Mail className="size-5 text-neon-cyan" aria-hidden="true" />
+              {siteConfig.email}
+            </Link>
+          </div>
+        </aside>
 
-      <form
-        ref={formRef}
-        onSubmit={handleSubmit}
-        className={`scroll-reveal reveal-up ${cardSurfaceClass} p-5 sm:p-6`}
-        style={{ "--stagger-delay": "120ms" } as CSSProperties}
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <input
-            aria-hidden="true"
-            autoComplete="off"
-            className="hidden"
-            name="website"
-            tabIndex={-1}
-            type="text"
-          />
-          <label className="grid gap-2 text-sm font-semibold text-zinc-200">
-            Nombre
-            <input className={inputClass} name="name" autoComplete="name" required />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold text-zinc-200">
-            Empresa
-            <input className={inputClass} name="company" autoComplete="organization" />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold text-zinc-200">
-            Email
-            <input className={inputClass} type="email" name="email" autoComplete="email" required />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold text-zinc-200">
-            Teléfono
-            <input className={inputClass} name="phone" autoComplete="tel" />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold text-zinc-200 sm:col-span-2">
-            Servicio de interés
-            <select className={inputClass} name="service" defaultValue="">
-              <option value="" disabled>
-                Seleccionar servicio
-              </option>
-              {services.map((service) => (
-                <option key={service.name} value={service.name}>
-                  {service.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-2 text-sm font-semibold text-zinc-200 sm:col-span-2">
-            Mensaje
-            <textarea
-              className={`${inputClass} min-h-36 resize-y`}
-              name="message"
-              required
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          className={`scroll-reveal reveal-up ${cardSurfaceClass} p-5 sm:p-6`}
+          style={{ "--stagger-delay": "120ms" } as CSSProperties}
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <input
+              aria-hidden="true"
+              autoComplete="off"
+              className="hidden"
+              name="website"
+              tabIndex={-1}
+              type="text"
             />
-          </label>
-        </div>
-        <button
-          type="submit"
-          disabled={status === "sending"}
-          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-neon-mint/40 bg-neon-mint px-5 py-3 text-sm font-bold text-ink-950 shadow-glow transition hover:bg-white sm:w-auto"
-        >
-          <Send className="size-4" aria-hidden="true" />
-          {status === "sending" ? "Enviando..." : "Enviar consulta"}
-        </button>
-        <p
-          aria-live="polite"
-          className={`mt-4 text-xs leading-5 ${
-            status === "error" ? "text-red-300" : status === "success" ? "text-neon-mint" : "text-zinc-500"
-          }`}
-        >
-          {message || "Tu consulta llegará directamente a nuestro equipo por email."}
-        </p>
-      </form>
+            <label className="grid gap-2 text-sm font-semibold text-zinc-200">
+              Nombre
+              <input
+                className={inputClass}
+                name="name"
+                autoComplete="name"
+                required
+              />
+            </label>
+            <label className="grid gap-2 text-sm font-semibold text-zinc-200">
+              Empresa
+              <input
+                className={inputClass}
+                name="company"
+                autoComplete="organization"
+              />
+            </label>
+            <label className="grid gap-2 text-sm font-semibold text-zinc-200">
+              Email
+              <input
+                className={inputClass}
+                type="email"
+                name="email"
+                autoComplete="email"
+                required
+              />
+            </label>
+            <label className="grid gap-2 text-sm font-semibold text-zinc-200">
+              Teléfono
+              <input className={inputClass} name="phone" autoComplete="tel" />
+            </label>
+            <label className="grid gap-2 text-sm font-semibold text-zinc-200 sm:col-span-2">
+              Servicio de interés
+              <select className={inputClass} name="service" defaultValue="">
+                <option value="" disabled>
+                  Seleccionar servicio
+                </option>
+                {services.map((service) => (
+                  <option key={service.name} value={service.name}>
+                    {service.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-2 text-sm font-semibold text-zinc-200 sm:col-span-2">
+              Mensaje
+              <textarea
+                className={`${inputClass} min-h-36 resize-y`}
+                name="message"
+                required
+              />
+            </label>
+          </div>
+          <button
+            type="submit"
+            disabled={status === "sending"}
+            className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-neon-mint/40 bg-neon-mint px-5 py-3 text-sm font-bold text-ink-950 shadow-glow transition hover:bg-white sm:w-auto"
+          >
+            <Send className="size-4" aria-hidden="true" />
+            {status === "sending" ? "Enviando..." : "Enviar consulta"}
+          </button>
+          <p
+            aria-live="polite"
+            className={`mt-4 text-xs leading-5 ${
+              status === "error"
+                ? "text-red-300"
+                : status === "success"
+                  ? "text-neon-mint"
+                  : "text-zinc-500"
+            }`}
+          >
+            {message ||
+              "Tu consulta llegará directamente a nuestro equipo por email."}
+          </p>
+        </form>
       </div>
 
       {isSuccessModalOpen ? (
@@ -224,11 +267,18 @@ export function ContactForm() {
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
-            <h2 id="contact-success-title" className="mt-6 font-heading text-3xl font-semibold text-white">
+            <h2
+              id="contact-success-title"
+              className="mt-6 font-heading text-3xl font-semibold text-white"
+            >
               Consulta enviada
             </h2>
-            <p id="contact-success-description" className="mt-3 leading-7 text-zinc-300">
-              Recibimos tu mensaje correctamente. Te responderemos a la brevedad.
+            <p
+              id="contact-success-description"
+              className="mt-3 leading-7 text-zinc-300"
+            >
+              Recibimos tu mensaje correctamente. Te responderemos a la
+              brevedad.
             </p>
             <button
               className="mt-7 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-neon-mint/40 bg-neon-mint px-5 py-3 text-sm font-bold text-ink-950 transition hover:bg-white"

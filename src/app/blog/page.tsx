@@ -16,7 +16,12 @@ export const metadata: Metadata = buildMetadata({
 export default function BlogPage() {
   return (
     <div className="page-theme page-theme-blog">
-      <BreadcrumbJsonLd items={[{ name: "Inicio", path: "/" }, { name: "Blog", path: "/blog" }]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Inicio", path: "/" },
+          { name: "Blog", path: "/blog" },
+        ]}
+      />
       <Section>
         <div id="articulos" className="scroll-mt-28">
           <SectionHeader
@@ -27,8 +32,27 @@ export default function BlogPage() {
           />
           <p className="-mt-6 mb-10 max-w-3xl text-sm leading-7 text-zinc-400 sm:text-base">
             Si estás evaluando una nueva web, conocé nuestras{" "}
-            <Link href="/" className="text-neon-mint underline underline-offset-4">soluciones digitales para empresas</Link>{" "}
-            y los <Link href="/servicios" className="text-neon-mint underline underline-offset-4">planes disponibles</Link>.
+            <Link
+              href="/"
+              className="text-neon-mint underline underline-offset-4"
+            >
+              soluciones digitales para empresas
+            </Link>{" "}
+            y los{" "}
+            <Link
+              href="/servicios"
+              className="text-neon-mint underline underline-offset-4"
+            >
+              planes disponibles
+            </Link>{" "}
+            y nuestro enfoque de{" "}
+            <Link
+              href="/diseno-web-uruguay"
+              className="text-neon-mint underline underline-offset-4"
+            >
+              diseño web para empresas
+            </Link>
+            .
           </p>
           <div className="grid gap-4 md:grid-cols-3">
             {blogPosts.map((post, index) => (

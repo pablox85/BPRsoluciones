@@ -8,9 +8,8 @@ export const siteConfig = {
     "Desarrollo web, automatización con inteligencia artificial y software a medida para empresas en Uruguay. Soluciones digitales para generar consultas y ahorrar tiempo.",
   whatsappUrl:
     process.env.NEXT_PUBLIC_WHATSAPP_URL ?? "https://wa.me/59891343651",
-  instagramUrl:
-    process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? null,
-  email: process.env.NEXT_PUBLIC_EMAIL?.trim() || "info@bprsoulciones.uy",
+  instagramUrl: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? null,
+  email: process.env.NEXT_PUBLIC_EMAIL?.trim() || "info@bprsoluciones.uy",
   calendarUrl:
     process.env.NEXT_PUBLIC_CALENDAR_URL ?? "https://cal.com/bprsoluciones",
 };
@@ -18,11 +17,12 @@ export const siteConfig = {
 export const navLinks = [
   { href: "/", label: "Inicio" },
   { href: "/servicios", label: "Servicios" },
+  { href: "/diseno-web-uruguay", label: "Diseño web" },
   { href: "/desarrollo-web-uruguay", label: "Desarrollo web" },
   { href: "/proyectos", label: "Nuestros proyectos" },
   { href: "/preguntas-frecuentes", label: "FAQs" },
   { href: "/blog", label: "Blog" },
-  
+
   { href: "/contacto", label: "Contacto" },
 ];
 
@@ -32,7 +32,12 @@ export const services = [
     price: "USD 150",
     estimatedTime: "3 a 7 días hábiles",
     description: "Landing simple, rápida, optimizada y analítica.",
-    features: [ "Hosting por un año","Diseñada para vender más", "Optimizada para Google", "Carga rápida"],
+    features: [
+      "Hosting por un año",
+      "Diseñada para vender más",
+      "Optimizada para Google",
+      "Carga rápida",
+    ],
   },
   {
     name: "Business",
@@ -40,7 +45,14 @@ export const services = [
     estimatedTime: "2 a 3 semanas",
     description:
       "Web corporativa con posicionamiento en Google, secciones comerciales y analítica.",
-    features: [ "Todo lo de Starter", "Hosting por un año", "Arquitectura comercial", "Máximo rendimiento", "Medición de resultados", "Comportamiento de usuarios"],
+    features: [
+      "Todo lo de Starter",
+      "Hosting por un año",
+      "Arquitectura comercial",
+      "Máximo rendimiento",
+      "Medición de resultados",
+      "Comportamiento de usuarios",
+    ],
   },
   {
     name: "Premium",
@@ -48,96 +60,104 @@ export const services = [
     estimatedTime: "4 a 6 semanas",
     description:
       "Web completa con posicionamiento en Google, automatización, métricas y arquitectura escalable.",
-    features: ["Todo lo de Starter + Business",  "Hosting por un año", "Automatización (IA)", "Sistema escalable"],
+    features: [
+      "Todo lo de Starter + Business",
+      "Hosting por un año",
+      "Automatización (IA)",
+      "Sistema escalable",
+    ],
   },
- {
-  name: "A medida",
-  price: "Presupuesto",
-  estimatedTime: "A definir",
-  description:
-    "Si tu proyecto necesita algo único, diseñamos una solución adaptada a tu forma de trabajar.",
-  features: [
-    "Conecta tus herramientas",
-    "Personaliza tus paneles",
-    "Automatiza con IA",
-  ],
-},
+  {
+    name: "A medida",
+    price: "Presupuesto",
+    estimatedTime: "A definir",
+    description:
+      "Si tu proyecto necesita algo único, diseñamos una solución adaptada a tu forma de trabajar.",
+    features: [
+      "Conecta tus herramientas",
+      "Personaliza tus paneles",
+      "Automatiza con IA",
+    ],
+  },
 ];
 
 export const serviceDetails = [
   {
-  name: "Starter",
-  price: "USD 150",
-  estimatedTime: "3 a 7 días hábiles",
-  tagline: "Para lanzar tu negocio online de forma rápida y profesional. ",
-  description:
+    name: "Starter",
+    price: "USD 150",
+    estimatedTime: "3 a 7 días hábiles",
+    tagline: "Para lanzar tu negocio online de forma rápida y profesional. ",
+    description:
       "Ideal para profesionales, comercios y empresas que necesitan una página clara, rápida y preparada para generar consultas desde el primer día.",
-  includes: [
-    "Diseño adaptable a celulares, tablets y PC",
-    "Estructura pensada para generar más consultas",
-    "Preparada para aparecer en Google",
-    "Botón de WhatsApp, formulario o agenda online",
-    "Estadísticas para conocer visitas",
-    "Hosting por un año",
-  ],
-  bestFor:
-    "Profesionales, comercios, servicios y emprendimientos que necesitan empezar a vender online.",
-},
+    includes: [
+      "Diseño adaptable a celulares, tablets y PC",
+      "Estructura pensada para generar más consultas",
+      "Preparada para aparecer en Google",
+      "Botón de WhatsApp, formulario o agenda online",
+      "Estadísticas para conocer visitas",
+      "Hosting por un año",
+    ],
+    bestFor:
+      "Profesionales, comercios, servicios y emprendimientos que necesitan empezar a vender online.",
+  },
   {
-  name: "Business",
-  price: "USD 450",
-  estimatedTime: "2 a 3 semanas",
-  tagline: "Para empresas que quieren generar más oportunidades desde su web.",
-  description:
-    "Ideal para negocios que buscan mostrar sus servicios de forma profesional, aparecer mejor en Google.",
-  includes: [
-    "Todo lo de Starter",
-    "Web corporativa con diseño profesional",
-    "Secciones para servicios, empresa y contacto",
-    "Optimización para Google",
-    "Sitio rápido y preparado para celulares",
-    "Estadísticas, medición de resultados y comportamiento de usuarios",
-    "Hosting por un año",
-  ],
-  bestFor:
-    "Empresas de servicios, consultoras, estudios y pymes en crecimiento.",
-},
+    name: "Business",
+    price: "USD 450",
+    estimatedTime: "2 a 3 semanas",
+    tagline:
+      "Para empresas que quieren generar más oportunidades desde su web.",
+    description:
+      "Ideal para negocios que buscan mostrar sus servicios de forma profesional, aparecer mejor en Google.",
+    includes: [
+      "Todo lo de Starter",
+      "Web corporativa con diseño profesional",
+      "Secciones para servicios, empresa y contacto",
+      "Optimización para Google",
+      "Sitio rápido y preparado para celulares",
+      "Estadísticas, medición de resultados y comportamiento de usuarios",
+      "Hosting por un año",
+    ],
+    bestFor:
+      "Empresas de servicios, consultoras, estudios y pymes en crecimiento.",
+  },
   {
-  name: "Premium",
-  price: "USD 1000",
-  estimatedTime: "4 a 6 semanas",
-  tagline: "Para empresas que quieren crecer con una estrategia digital completa.",
-  description:
-    "Pensado para empresas que buscan atraer más clientes, automatizar tareas y tomar decisiones con datos reales, todo sobre una plataforma preparada para crecer.",
-  includes: [
-    "Todo lo de Starter + Business",
-    "Sitio web preparado para crecer con tu negocio",
-    "Páginas y landing pages enfocadas en generar clientes",
-    "Automatización de consultas y procesos",
-    "Estadísticas y paneles de resultados",
-    "Conexión con las herramientas que ya utilizás",
-    "Hosting por un año",
-  ],
-  bestFor:
-    "Empresas que ya venden y quieren conseguir más clientes, optimizar procesos y crecer.",
-},
+    name: "Premium",
+    price: "USD 1000",
+    estimatedTime: "4 a 6 semanas",
+    tagline:
+      "Para empresas que quieren crecer con una estrategia digital completa.",
+    description:
+      "Pensado para empresas que buscan atraer más clientes, automatizar tareas y tomar decisiones con datos reales, todo sobre una plataforma preparada para crecer.",
+    includes: [
+      "Todo lo de Starter + Business",
+      "Sitio web preparado para crecer con tu negocio",
+      "Páginas y landing pages enfocadas en generar clientes",
+      "Automatización de consultas y procesos",
+      "Estadísticas y paneles de resultados",
+      "Conexión con las herramientas que ya utilizás",
+      "Hosting por un año",
+    ],
+    bestFor:
+      "Empresas que ya venden y quieren conseguir más clientes, optimizar procesos y crecer.",
+  },
   {
-  name: "Soluciones a medida",
-  price: "Proyecto",
-  estimatedTime: "A definir",
-  tagline: "Para automatizar tareas y crear herramientas adaptadas a tu negocio.",
-  description:
-    "Si una web no alcanza, desarrollamos soluciones personalizadas para ahorrar tiempo, organizar la información y simplificar el trabajo de tu equipo.",
-  includes: [
-    "Análisis de necesidades y procesos",
-    "Conexión con las herramientas que ya utilizás",
-    "Automatización de tareas y procesos",
-    "Paneles para visualizar la información de tu negocio",
-    "Solución preparada para crecer y mantenerse en el tiempo",
-  ],
-  bestFor:
-    "Empresas que quieren ahorrar tiempo, reducir tareas manuales y trabajar de forma más eficiente.",
-},
+    name: "Soluciones a medida",
+    price: "Proyecto",
+    estimatedTime: "A definir",
+    tagline:
+      "Para automatizar tareas y crear herramientas adaptadas a tu negocio.",
+    description:
+      "Si una web no alcanza, desarrollamos soluciones personalizadas para ahorrar tiempo, organizar la información y simplificar el trabajo de tu equipo.",
+    includes: [
+      "Análisis de necesidades y procesos",
+      "Conexión con las herramientas que ya utilizás",
+      "Automatización de tareas y procesos",
+      "Paneles para visualizar la información de tu negocio",
+      "Solución preparada para crecer y mantenerse en el tiempo",
+    ],
+    bestFor:
+      "Empresas que quieren ahorrar tiempo, reducir tareas manuales y trabajar de forma más eficiente.",
+  },
 ];
 
 export const differentiators = [
@@ -159,7 +179,8 @@ export const differentiators = [
   },
   {
     title: "Métricas reales",
-    description: "Medí visitas y el comportamiento de usuarios con datos reales.",
+    description:
+      "Medí visitas y el comportamiento de usuarios con datos reales.",
   },
   {
     title: "Arquitectura moderna y escalable",
@@ -205,8 +226,7 @@ export const blogPosts = [
     slug: "web-rapida-vs-web-linda",
     title: "Web rápida vs. web linda: cuál convierte más?",
     category: "Performance y conversión",
-    excerpt:
-      "El diseño atrae, la velocidad y los datos hacen que funcione.",
+    excerpt: "El diseño atrae, la velocidad y los datos hacen que funcione.",
   },
   {
     slug: "seo-tecnico-desde-el-dia-uno",
@@ -215,7 +235,7 @@ export const blogPosts = [
     excerpt:
       "La base de tu web es lo que permite que Google la encuentre, la entienda y la muestre a más personas.",
   },
-      {
+  {
     slug: "seo-score",
     title: "SEO Score: qué es y cómo usarlo para mejorar tu posicionamiento",
     category: "SEO y posicionamiento",
@@ -258,8 +278,7 @@ export const blogArticles = [
     title: "Por qué tu empresa necesita SEO técnico desde el día uno",
     category: "SEO técnico",
     readingTime: "4 min de lectura",
-    lead:
-      "El SEO técnico no es un agregado para cuando una web ya está publicada. Es la base que permite que los buscadores la encuentren, la entiendan y la muestren a las personas correctas.",
+    lead: "El SEO técnico no es un agregado para cuando una web ya está publicada. Es la base que permite que los buscadores la encuentren, la entiendan y la muestren a las personas correctas.",
     sections: [
       {
         title: "Google necesita entender antes de recomendar",
@@ -291,8 +310,7 @@ export const blogArticles = [
     title: "SEO Score: qué es y cómo usarlo para mejorar tu posicionamiento",
     category: "SEO y posicionamiento",
     readingTime: "3 min de lectura",
-    lead:
-      "Un SEO Score resume señales técnicas de un sitio para detectar oportunidades de mejora. Sirve como punto de partida para priorizar, no como una nota definitiva sobre la calidad de tu negocio o de tu contenido.",
+    lead: "Un SEO Score resume señales técnicas de un sitio para detectar oportunidades de mejora. Sirve como punto de partida para priorizar, no como una nota definitiva sobre la calidad de tu negocio o de tu contenido.",
     sections: [
       {
         title: "Qué suele medir una evaluación SEO",
@@ -324,8 +342,7 @@ export const blogArticles = [
     title: "Web rápida vs. web linda: cuál convierte más?",
     category: "Performance y conversión",
     readingTime: "4 min de lectura",
-    lead:
-      "Una web atractiva puede captar atención. Pero si tarda en cargar, confunde o no guía a la persona hacia una acción, esa atención se pierde antes de convertirse en una consulta.",
+    lead: "Una web atractiva puede captar atención. Pero si tarda en cargar, confunde o no guía a la persona hacia una acción, esa atención se pierde antes de convertirse en una consulta.",
     sections: [
       {
         title: "El diseño abre la puerta; la velocidad decide si entran",
@@ -357,8 +374,7 @@ export const blogArticles = [
     title: "Automatización con IA para pymes: primeros pasos",
     category: "Automatización e IA",
     readingTime: "4 min de lectura",
-    lead:
-      "La automatización con IA aporta valor cuando resuelve una tarea concreta y repetitiva. El mejor primer paso no es automatizar todo, sino elegir un proceso que hoy consume tiempo y se puede medir.",
+    lead: "La automatización con IA aporta valor cuando resuelve una tarea concreta y repetitiva. El mejor primer paso no es automatizar todo, sino elegir un proceso que hoy consume tiempo y se puede medir.",
     sections: [
       {
         title: "Buscá tareas repetitivas, no ideas de moda",
@@ -390,8 +406,7 @@ export const blogArticles = [
     title: "Cuánto cuesta una página web en Uruguay y qué conviene incluir",
     category: "Páginas web para empresas",
     readingTime: "4 min de lectura",
-    lead:
-      "El precio de una página web no depende solo de cuántas secciones tiene. También cambia según el objetivo comercial, el contenido, las integraciones y el nivel de acompañamiento que necesita tu empresa.",
+    lead: "El precio de una página web no depende solo de cuántas secciones tiene. También cambia según el objetivo comercial, el contenido, las integraciones y el nivel de acompañamiento que necesita tu empresa.",
     sections: [
       {
         title: "Empezá por el objetivo, no por una lista de funciones",
@@ -405,6 +420,18 @@ export const blogArticles = [
         paragraphs: [
           "Una base sólida contempla diseño adaptable a celulares, una estructura clara, velocidad de carga, canales de contacto y medición de visitas. Son elementos que ayudan a que el sitio funcione como una herramienta comercial.",
           "También conviene revisar quién prepara los textos, las imágenes, el dominio y el soporte posterior. Tener esos puntos claros desde el inicio evita costos o demoras inesperadas.",
+        ],
+      },
+      {
+        title: "Precios de referencia para empezar",
+        paragraphs: [
+          "En BPR Soluciones, una landing parte de USD 150, una web corporativa parte de USD 450 y una web con automatización y una estructura más amplia parte de USD 1000. El alcance final se confirma antes de comenzar según las secciones, contenidos e integraciones necesarias.",
+          "Los planes incluyen hosting por un año. Antes de contratar, conviene dejar claros los costos de renovación, el mantenimiento posterior y quién prepara los textos e imágenes para evitar sorpresas.",
+        ],
+        bullets: [
+          "Landing Starter desde USD 150, con una estructura clara para presentar un servicio y generar consultas.",
+          "Web Business desde USD 450, con secciones comerciales, analítica y una base para posicionamiento.",
+          "Web Premium desde USD 1000, con automatización, métricas y una arquitectura preparada para crecer.",
         ],
       },
       {
@@ -423,8 +450,7 @@ export const blogArticles = [
     title: "Cómo elegir un servicio de desarrollo web en Uruguay",
     category: "Desarrollo web",
     readingTime: "4 min de lectura",
-    lead:
-      "Elegir un servicio de desarrollo web implica mucho más que comparar diseños. Una buena decisión conecta lo que tu empresa quiere lograr con una experiencia clara para sus futuros clientes.",
+    lead: "Elegir un servicio de desarrollo web implica mucho más que comparar diseños. Una buena decisión conecta lo que tu empresa quiere lograr con una experiencia clara para sus futuros clientes.",
     sections: [
       {
         title: "Buscá una propuesta que entienda tu negocio",
@@ -456,8 +482,7 @@ export const blogArticles = [
     title: "Por qué tu negocio necesita una página web si ya tiene Instagram?",
     category: "Desarrollo web",
     readingTime: "2 min de lectura",
-    lead:
-      "Cuántos clientes podrías estar perdiendo porque no te encuentran en Google?",
+    lead: "Cuántos clientes podrías estar perdiendo porque no te encuentran en Google?",
     leadBullet: true,
     sections: [
       {
@@ -480,7 +505,9 @@ export const blogArticles = [
       },
       {
         title: "Más confianza. Más oportunidades.",
-        paragraphs: ["Una web profesional permite que tus potenciales clientes:"],
+        paragraphs: [
+          "Una web profesional permite que tus potenciales clientes:",
+        ],
         bullets: [
           "Encuentren tus servicios y precios fácilmente.",
           "Conozcan tus trabajos y tu empresa.",

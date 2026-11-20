@@ -67,7 +67,10 @@ export function ServiceDetailsSection() {
     return () => window.clearTimeout(timeoutId);
   }, [openIndex]);
 
-  const toggleService = (index: number, event: MouseEvent<HTMLButtonElement>) => {
+  const toggleService = (
+    index: number,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
     pendingScrollRef.current =
       openIndex === index ? null : event.currentTarget.closest("article");
     setOpenIndex((current) => (current === index ? null : index));
@@ -83,9 +86,13 @@ export function ServiceDetailsSection() {
       />
       <p className="-mt-6 mb-10 max-w-3xl text-sm leading-7 text-zinc-400 sm:text-base">
         ¿Querés conocer nuestro enfoque? Visitá la página de{" "}
-        <Link href="/desarrollo-web-uruguay" className="text-neon-mint underline underline-offset-4">
+        <Link
+          href="/desarrollo-web-uruguay"
+          className="text-neon-mint underline underline-offset-4"
+        >
           desarrollo web en Uruguay
-        </Link>.
+        </Link>
+        .
       </p>
 
       <div className="grid gap-5">

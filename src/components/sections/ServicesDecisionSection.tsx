@@ -32,9 +32,16 @@ export function ServicesDecisionSection() {
       />
       <div className="grid gap-4 md:grid-cols-3">
         {options.map((option) => (
-          <article key={option.title} className="rounded-2xl border border-white/10 bg-ink-900/70 p-5 sm:p-6">
-            <h3 className="font-heading text-xl font-semibold text-white">{option.title}</h3>
-            <p className="mt-3 text-sm leading-7 text-zinc-400">{option.text}</p>
+          <article
+            key={option.title}
+            className="rounded-2xl border border-white/10 bg-ink-900/70 p-5 sm:p-6"
+          >
+            <h3 className="font-heading text-xl font-semibold text-white">
+              {option.title}
+            </h3>
+            <p className="mt-3 text-sm leading-7 text-zinc-400">
+              {option.text}
+            </p>
             <Link
               href={option.href}
               className="mt-6 inline-flex min-h-11 items-center text-sm font-semibold text-neon-mint underline underline-offset-4 transition hover:text-white"

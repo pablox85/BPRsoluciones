@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 
 type Project = {
@@ -13,7 +13,11 @@ type Project = {
   backDescriptionNoWrapDesktop?: boolean;
   backDescription2?: string;
   highlightBackDescription2?: boolean;
-  companyLinks?: { href: string; linkLabel: string; previewImages?: string[] }[];
+  companyLinks?: {
+    href: string;
+    linkLabel: string;
+    previewImages?: string[];
+  }[];
   href?: string;
   linkLabel?: string;
   linkInline?: boolean;
@@ -25,10 +29,12 @@ export function ProjectCards({ projects }: { projects: Project[] }) {
 
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {projects.map((project) => (
+      {projects.map((project, index) => (
         <ProjectCard
           key={project.title}
           {...project}
+          className="scroll-reveal stagger-card"
+          style={{ "--stagger-delay": `${index * 100}ms` } as CSSProperties}
           isFlipped={flippedProject === project.title}
           onFlip={() =>
             setFlippedProject((current) =>

@@ -56,7 +56,10 @@ export function BlogArticle({ article }: { article: BlogArticleData }) {
       {article.leadBullet ? (
         <ul className="mt-5 max-w-3xl text-base leading-8 text-zinc-300 sm:text-lg">
           <li className="flex gap-3">
-            <X className="mt-1.5 size-4 shrink-0 text-neon-mint" aria-hidden="true" />
+            <X
+              className="mt-1.5 size-4 shrink-0 text-neon-mint"
+              aria-hidden="true"
+            />
             <span>{article.lead}</span>
           </li>
         </ul>
@@ -80,7 +83,10 @@ export function BlogArticle({ article }: { article: BlogArticleData }) {
                 <ul className="grid gap-2 pt-1">
                   {section.bullets.map((bullet) => (
                     <li key={bullet} className="flex gap-3">
-                      <Check className="mt-1 size-4 shrink-0 text-neon-mint" aria-hidden="true" />
+                      <Check
+                        className="mt-1 size-4 shrink-0 text-neon-mint"
+                        aria-hidden="true"
+                      />
                       <span>{bullet}</span>
                     </li>
                   ))}
@@ -109,12 +115,25 @@ export function BlogArticle({ article }: { article: BlogArticleData }) {
       <div className="mt-6">
         <p className="max-w-xl border-t border-white/10 pt-6 text-sm leading-6 text-zinc-400">
           ¿Querés aplicar estas ideas a tu empresa? Conocé nuestros{" "}
-          <Link href="/servicios" className="text-neon-mint underline underline-offset-4">
+          <Link
+            href="/servicios"
+            className="text-neon-mint underline underline-offset-4"
+          >
             planes web y soluciones a medida
           </Link>{" "}
           o nuestro enfoque de{" "}
-          <Link href="/desarrollo-web-uruguay" className="text-neon-mint underline underline-offset-4">
+          <Link
+            href="/desarrollo-web-uruguay"
+            className="text-neon-mint underline underline-offset-4"
+          >
             desarrollo web en Uruguay
+          </Link>{" "}
+          o nuestro enfoque de{" "}
+          <Link
+            href="/diseno-web-uruguay"
+            className="text-neon-mint underline underline-offset-4"
+          >
+            diseño web para empresas
           </Link>{" "}
           o contanos qué necesitás.
         </p>

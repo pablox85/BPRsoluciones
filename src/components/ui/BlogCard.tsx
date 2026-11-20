@@ -20,7 +20,10 @@ export function BlogCard({ title, excerpt, slug, index = 0 }: BlogCardProps) {
         Guía BPR
       </p>
       <h2 className="font-heading text-xl font-semibold leading-tight text-white">
-        <Link className="inline-flex min-h-11 items-center" href={`/blog/${slug}`}>
+        <Link
+          className="inline-flex min-h-11 items-center"
+          href={`/blog/${slug}`}
+        >
           {title}
         </Link>
       </h2>

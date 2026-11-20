@@ -32,8 +32,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="dark">
-      <body className={`${manrope.variable} ${spaceGrotesk.variable} antialiased`}>
+    <html lang="es" className="dark motion-ready">
+      <body
+        className={`${manrope.variable} ${spaceGrotesk.variable} antialiased`}
+      >
         <div className="site-shell">
           <Header />
           <PageContent>{children}</PageContent>

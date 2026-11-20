@@ -1,7 +1,10 @@
 import { SeverityNumber } from "@opentelemetry/api-logs";
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs";
+import {
+  BatchLogRecordProcessor,
+  LoggerProvider,
+} from "@opentelemetry/sdk-logs";
 
 const projectToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
@@ -14,7 +17,9 @@ function requiredConfigurationError(variable: string) {
 
 if ((!projectToken || !host) && process.env.NODE_ENV === "development") {
   throw requiredConfigurationError(
-    projectToken ? "NEXT_PUBLIC_POSTHOG_HOST" : "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN",
+    projectToken
+      ? "NEXT_PUBLIC_POSTHOG_HOST"
+      : "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN",
   );
 }
 
@@ -25,17 +30,15 @@ export const posthogLogProvider =
           "service.name": "bprsoluciones-contact-api",
         }),
         processors: [
-          new BatchLogRecordProcessor(
-            {
-              exporter: new OTLPLogExporter({
-                url: new URL("/i/v1/logs", host).toString(),
-                headers: {
-                  Authorization: `Bearer ${projectToken}`,
-                  "Content-Type": "application/json",
-                },
-              }),
-            },
-          ),
+          new BatchLogRecordProcessor({
+            exporter: new OTLPLogExporter({
+              url: new URL("/i/v1/logs", host).toString(),
+              headers: {
+                Authorization: `Bearer ${projectToken}`,
+                "Content-Type": "application/json",
+              },
+            }),
+          }),
         ],
       })
     : null;

@@ -22,8 +22,7 @@ const projects = [
     backTitle: "Webs pensadas para maximizar las ventas.",
     highlightBackDescription: true,
     backDescriptionNoWrapDesktop: true,
-    backDescription:
-      "Empresas que contrataron nuestros servicios.",
+    backDescription: "Empresas que contrataron nuestros servicios.",
     companyLinks: [
       {
         href: "https://www.polarizadosdeleste.com/?utm_source=BprSoluciones",
@@ -40,11 +39,11 @@ const projects = [
   {
     category: "Automatización",
     title: "Procesos más simples para tu equipo",
-    description:
-      "Conectamos herramientas y automatizamos tareas repetitivas.",
+    description: "Conectamos herramientas y automatizamos tareas repetitivas.",
     backTitle: "Menos tareas repetitivas, más tiempo para crecer.",
     backDescription: "Somos partners de",
-    backDescription2: "Automatizá la atención al cliente, optimizá procesos y generá más oportunidades de venta con inteligencia artificial.",
+    backDescription2:
+      "Automatizá la atención al cliente, optimizá procesos y generá más oportunidades de venta con inteligencia artificial.",
     highlightBackDescription2: true,
     href: "https://meigahub.com/?utm_source=BprSoluciones",
     linkLabel: "MeigaHub.com",
@@ -69,7 +68,10 @@ export default function ProjectsPage() {
   return (
     <div className="page-theme page-theme-home">
       <BreadcrumbJsonLd
-        items={[{ name: "Inicio", path: "/" }, { name: "Nuestros proyectos", path: "/proyectos" }]}
+        items={[
+          { name: "Inicio", path: "/" },
+          { name: "Nuestros proyectos", path: "/proyectos" },
+        ]}
       />
       <Section className="pb-8 pt-16 sm:pt-24 lg:pb-12 lg:pt-32">
         <SectionHeader
@@ -82,7 +84,10 @@ export default function ProjectsPage() {
       <Section className="pt-8 lg:pt-12">
         <ProjectCards projects={projects} />
         <div className="mt-10">
-          <Link href="/contacto" className="text-neon-mint underline underline-offset-4 hover:text-white">
+          <Link
+            href="/contacto"
+            className="text-neon-mint underline underline-offset-4 hover:text-white"
+          >
             Hablemos de tu próximo proyecto
           </Link>
         </div>

@@ -42,14 +42,12 @@ export function ServiceCard({
       id={id}
       className={`scroll-mt-36 ${cardSurfaceClass} min-w-0 p-5 transition hover:border-neon-cyan/30 hover:bg-ink-850 sm:p-6 ${
         animationSettled ? "opacity-100" : "stagger-card"
-      } ${
-        isRevealed && !animationSettled ? "is-visible" : ""
-      } ${
+      } ${isRevealed && !animationSettled ? "is-visible" : ""} ${
         isOpen
           ? "border-neon-mint/55 shadow-glow"
           : featured
             ? "border-neon-mint/30"
-          : "border-white/10 hover:border-neon-cyan/40"
+            : "border-white/10 hover:border-neon-cyan/40"
       }`}
       data-dropdown-card
       style={{ "--stagger-delay": `${index * 90}ms` } as CSSProperties}
@@ -63,13 +61,16 @@ export function ServiceCard({
         className="flex min-h-20 min-w-0 w-full items-start justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neon-mint/70"
       >
         <div className="min-w-0">
-          <h3 className="font-heading text-xl font-semibold text-white">{name}</h3>
+          <h3 className="font-heading text-xl font-semibold text-white">
+            {name}
+          </h3>
           <p className="mt-2 font-heading text-[clamp(1.25rem,6vw,1.5rem)] font-semibold text-neon-mint">
             {price}
           </p>
           {estimatedTime ? (
             <p className="mt-2 text-xs font-semibold text-zinc-400">
-              Tiempo estimado: <span className="text-zinc-200">{estimatedTime}</span>
+              Tiempo estimado:{" "}
+              <span className="text-zinc-200">{estimatedTime}</span>
             </p>
           ) : null}
         </div>
@@ -113,10 +114,7 @@ export function ServiceCard({
               Ver plan completo
             </Link>
           ) : null}
-          <ButtonLink
-            href={inquiryHref}
-            className="mt-5 w-full"
-          >
+          <ButtonLink href={inquiryHref} className="mt-5 w-full">
             Consultar {name}
           </ButtonLink>
         </div>

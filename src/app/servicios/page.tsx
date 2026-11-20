@@ -22,7 +22,12 @@ export default function ServicesPage() {
     <div className="page-theme page-theme-services">
       <ServicesJsonLd />
       <FaqJsonLd page="services" />
-      <BreadcrumbJsonLd items={[{ name: "Inicio", path: "/" }, { name: "Servicios", path: "/servicios" }]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Inicio", path: "/" },
+          { name: "Servicios", path: "/servicios" },
+        ]}
+      />
       <ServiceDetailsSection />
       <ServicesDecisionSection />
       <DifferentiatorsSection />

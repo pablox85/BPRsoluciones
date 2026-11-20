@@ -25,12 +25,17 @@ type ServicesSectionProps = {
 
 const getWhatsAppInquiryUrl = (serviceName: string) => {
   const url = new URL(siteConfig.whatsappUrl);
-  url.searchParams.set("text", `Hola, quiero consultar por el plan ${serviceName}.`);
+  url.searchParams.set(
+    "text",
+    `Hola, quiero consultar por el plan ${serviceName}.`,
+  );
 
   return url.toString();
 };
 
-export function ServicesSection({ showDetailsLinks = false }: ServicesSectionProps) {
+export function ServicesSection({
+  showDetailsLinks = false,
+}: ServicesSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [animationSettled, setAnimationSettled] = useState(false);
@@ -99,7 +104,9 @@ export function ServicesSection({ showDetailsLinks = false }: ServicesSectionPro
 
   useEffect(() => {
     const planId = new URLSearchParams(window.location.search).get("plan");
-    const index = services.findIndex((service) => homeServiceIds[service.name] === planId);
+    const index = services.findIndex(
+      (service) => homeServiceIds[service.name] === planId,
+    );
 
     if (index < 0) return;
 
@@ -112,7 +119,10 @@ export function ServicesSection({ showDetailsLinks = false }: ServicesSectionPro
     const closeOnOutsidePointer = (event: PointerEvent) => {
       const target = event.target;
 
-      if (!(target instanceof Element) || !target.closest("[data-dropdown-card]")) {
+      if (
+        !(target instanceof Element) ||
+        !target.closest("[data-dropdown-card]")
+      ) {
         setOpenIndex(null);
       }
     };
@@ -131,7 +141,10 @@ export function ServicesSection({ showDetailsLinks = false }: ServicesSectionPro
         title="Paquetes claros para crecer con infraestructura digital"
         text="Desde una landing rápida optimizada para Google, hasta una plataforma completa con automatizaciones y mediciones."
       />
-      <div ref={gridRef} className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div
+        ref={gridRef}
+        className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4"
+      >
         {services.map((service, index) => (
           <ServiceCard
             key={service.name}

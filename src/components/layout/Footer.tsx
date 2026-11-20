@@ -12,18 +12,25 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-4 max-w-sm text-sm leading-6 text-zinc-400">
-            Desarrollo web, automatización e inteligencia artificial para empresas
-            en Uruguay. Software a medida para simplificar tu trabajo.
+            Desarrollo web, automatización e inteligencia artificial para
+            empresas en Uruguay. Software a medida para simplificar tu trabajo.
           </p>
         </div>
         <nav aria-label="Footer" className="grid gap-3 text-sm">
           <p className="font-heading font-semibold text-white">Navegación</p>
           {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="flex min-h-11 items-center text-zinc-400 hover:text-white">
+            <Link
+              key={link.href}
+              href={link.href}
+              className="flex min-h-11 items-center text-zinc-400 hover:text-white"
+            >
               {link.label}
             </Link>
           ))}
-          <Link href="/blog" className="flex min-h-11 items-center text-zinc-400 hover:text-white">
+          <Link
+            href="/blog"
+            className="flex min-h-11 items-center text-zinc-400 hover:text-white"
+          >
             Blog
           </Link>
         </nav>
@@ -37,7 +44,10 @@ export function Footer() {
           >
             <FaWhatsapp className="size-4" aria-hidden="true" />
             +59891343651
-            <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+            <ArrowUpRight
+              className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
           {siteConfig.instagramUrl && (
             <Link
@@ -48,7 +58,10 @@ export function Footer() {
             >
               <FaInstagram className="size-4" aria-hidden="true" />
               Bpr Soluciones
-              <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              <ArrowUpRight
+                className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           )}
           <Link
@@ -63,7 +76,8 @@ export function Footer() {
         </div>
       </div>
       <p className="mx-auto mt-8 max-w-6xl text-xs text-zinc-500">
-        © {new Date().getFullYear()} BPR Soluciones. Todos los derechos reservados.
+        © {new Date().getFullYear()} BPR Soluciones. Todos los derechos
+        reservados.
       </p>
     </footer>
   );

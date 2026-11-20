@@ -17,9 +17,15 @@ export function ProcessSection() {
             className={`scroll-reveal stagger-card ${cardSurfaceClass} p-5 transition hover:border-neon-cyan/30 hover:bg-ink-850`}
             style={{ "--stagger-delay": `${index * 80}ms` } as CSSProperties}
           >
-            <p className="font-heading text-sm font-bold text-neon-mint">{step.number}</p>
-            <h3 className="mt-3 font-heading text-xl font-semibold text-white">{step.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-zinc-400">{step.description}</p>
+            <p className="font-heading text-sm font-bold text-neon-mint">
+              {step.number}
+            </p>
+            <h3 className="mt-3 font-heading text-xl font-semibold text-white">
+              {step.title}
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-zinc-400">
+              {step.description}
+            </p>
           </article>
         ))}
       </div>

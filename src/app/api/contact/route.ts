@@ -1,7 +1,10 @@
 import { SeverityNumber } from "@opentelemetry/api-logs";
 import { after, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-import { emitContactLog, posthogLogProvider } from "../../../../instrumentation";
+import {
+  emitContactLog,
+  posthogLogProvider,
+} from "../../../../instrumentation";
 
 export const runtime = "nodejs";
 
@@ -17,7 +20,12 @@ function readText(value: unknown, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
-function apiError(error: string, code: string, status: number, requestId: string) {
+function apiError(
+  error: string,
+  code: string,
+  status: number,
+  requestId: string,
+) {
   return NextResponse.json({ error, code, requestId }, { status });
 }
 
@@ -36,15 +44,21 @@ function classifyMailError(error: MailError) {
   if (error.code === "EAUTH" || error.responseCode === 535) {
     return {
       code: "SMTP_AUTH_FAILED",
-      message: "Gmail rechazó las credenciales de envío. Revisá el usuario y la contraseña de aplicación.",
+      message:
+        "Gmail rechazó las credenciales de envío. Revisá el usuario y la contraseña de aplicación.",
       status: 502,
     };
   }
 
-  if (["ECONNECTION", "ESOCKET", "ETIMEDOUT", "ECONNREFUSED"].includes(error.code ?? "")) {
+  if (
+    ["ECONNECTION", "ESOCKET", "ETIMEDOUT", "ECONNREFUSED"].includes(
+      error.code ?? "",
+    )
+  ) {
     return {
       code: "SMTP_CONNECTION_FAILED",
-      message: "No fue posible conectar con Gmail. Probá nuevamente en unos minutos.",
+      message:
+        "No fue posible conectar con Gmail. Probá nuevamente en unos minutos.",
       status: 504,
     };
   }
@@ -67,7 +81,8 @@ function classifyMailError(error: MailError) {
 
   return {
     code: "EMAIL_SEND_FAILED",
-    message: "No pudimos enviar tu consulta. Probá nuevamente o escribinos por WhatsApp.",
+    message:
+      "No pudimos enviar tu consulta. Probá nuevamente o escribinos por WhatsApp.",
     status: 500,
   };
 }
@@ -77,7 +92,10 @@ export async function POST(request: Request) {
 
   try {
     const payload: unknown = await request.json();
-    const body = payload && typeof payload === "object" ? payload as Record<string, unknown> : {};
+    const body =
+      payload && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : {};
     const name = readText(body.name, 120);
     const company = readText(body.company, 160);
     const email = readText(body.email, 254);
@@ -87,7 +105,12 @@ export async function POST(request: Request) {
     const website = readText(body.website, 200);
 
     if (website) {
-      return apiError("No se pudo procesar la consulta.", "FORM_SPAM_DETECTED", 400, requestId);
+      return apiError(
+        "No se pudo procesar la consulta.",
+        "FORM_SPAM_DETECTED",
+        400,
+        requestId,
+      );
     }
 
     if (!name || !emailPattern.test(email) || !message) {
@@ -108,9 +131,13 @@ export async function POST(request: Request) {
     const to = process.env.CONTACT_TO_EMAIL?.trim();
 
     if (!host || !user || !pass || !to || !Number.isFinite(port)) {
-      logContactOutcome("Contact email configuration is incomplete", SeverityNumber.ERROR, {
-        "contact.outcome": "configuration_missing",
-      });
+      logContactOutcome(
+        "Contact email configuration is incomplete",
+        SeverityNumber.ERROR,
+        {
+          "contact.outcome": "configuration_missing",
+        },
+      );
       console.error("[contact] Configuración SMTP incompleta.", {
         requestId,
         hasHost: Boolean(host),
@@ -164,7 +191,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, requestId });
   } catch (error) {
     if (error instanceof SyntaxError) {
-      return apiError("La solicitud enviada no es válida.", "FORM_INVALID_JSON", 400, requestId);
+      return apiError(
+        "La solicitud enviada no es válida.",
+        "FORM_INVALID_JSON",
+        400,
+        requestId,
+      );
     }
 
     const mailError = error as MailError;

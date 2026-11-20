@@ -14,7 +14,12 @@ export const metadata: Metadata = buildMetadata({
 export default function ContactPage() {
   return (
     <div className="page-theme page-theme-contact">
-      <BreadcrumbJsonLd items={[{ name: "Inicio", path: "/" }, { name: "Contacto", path: "/contacto" }]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Inicio", path: "/" },
+          { name: "Contacto", path: "/contacto" },
+        ]}
+      />
       <Section>
         <ContactForm />
       </Section>

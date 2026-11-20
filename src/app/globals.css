@@ -72,10 +72,23 @@ textarea:focus-visible {
   background:
     linear-gradient(rgba(180, 235, 227, 0.026) 1px, transparent 1px),
     linear-gradient(90deg, rgba(180, 235, 227, 0.026) 1px, transparent 1px),
-    radial-gradient(ellipse at 12% 0%, rgba(0, 255, 198, 0.12), transparent 32%),
-    radial-gradient(ellipse at 88% 8%, rgba(0, 217, 255, 0.09), transparent 30%),
+    radial-gradient(
+      ellipse at 12% 0%,
+      rgba(0, 255, 198, 0.12),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 88% 8%,
+      rgba(0, 217, 255, 0.09),
+      transparent 30%
+    ),
     linear-gradient(180deg, #071014 0%, #0b171a 48%, #071014 100%);
-  background-size: 48px 48px, 48px 48px, auto, auto, auto;
+  background-size:
+    48px 48px,
+    48px 48px,
+    auto,
+    auto,
+    auto;
 }
 
 @keyframes projectCardFlip {
@@ -111,14 +124,20 @@ textarea:focus-visible {
   opacity: 0;
   pointer-events: none;
   transform: translateY(0.5rem);
-  transition: opacity 200ms ease-in-out, transform 200ms ease-in-out, visibility 0s linear 200ms;
+  transition:
+    opacity 200ms ease-in-out,
+    transform 200ms ease-in-out,
+    visibility 0s linear 200ms;
   visibility: hidden;
 }
 
 .company-preview-visible {
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 220ms ease-out, transform 220ms ease-out, visibility 0s;
+  transition:
+    opacity 220ms ease-out,
+    transform 220ms ease-out,
+    visibility 0s;
   visibility: visible;
   animation: mazo 220ms ease-out both;
 }
@@ -162,7 +181,9 @@ textarea:focus-visible {
 .company-preview-image {
   transform: translateX(-50%) translateY(1rem) rotate(0deg) scale(0.78);
   transform-origin: 50% 100%;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
 }
 
 .group\/company:hover .company-preview-image:nth-child(1) {
@@ -227,7 +248,11 @@ textarea:focus-visible {
   --theme-glow: rgba(0, 255, 198, 0.055);
   --theme-wash: rgba(0, 255, 198, 0.022);
   background:
-    radial-gradient(ellipse at 82% 4%, rgba(0, 255, 198, 0.075), transparent 34%),
+    radial-gradient(
+      ellipse at 82% 4%,
+      rgba(0, 255, 198, 0.075),
+      transparent 34%
+    ),
     linear-gradient(
       180deg,
       rgba(0, 255, 198, 0.045) 0%,
@@ -258,8 +283,14 @@ textarea:focus-visible {
 @layer components {
   .premium-surface {
     border: 1px solid var(--line);
-    background: linear-gradient(145deg, rgba(24, 47, 49, 0.78), rgba(10, 24, 27, 0.72));
-    box-shadow: 0 18px 50px rgba(1, 13, 15, 0.24), inset 0 1px 0 rgba(223, 255, 250, 0.035);
+    background: linear-gradient(
+      145deg,
+      rgba(24, 47, 49, 0.78),
+      rgba(10, 24, 27, 0.72)
+    );
+    box-shadow:
+      0 18px 50px rgba(1, 13, 15, 0.24),
+      inset 0 1px 0 rgba(223, 255, 250, 0.035);
     backdrop-filter: blur(18px);
   }
 
@@ -289,11 +320,12 @@ textarea:focus-visible {
     stroke-width: 1px;
     stroke-linecap: round;
     stroke-dasharray: 150 850;
-    filter: drop-shadow(0 0 5px rgba(0, 255, 198, 0.9)) drop-shadow(0 0 10px rgba(0, 217, 255, 0.45));
+    filter: drop-shadow(0 0 5px rgba(0, 255, 198, 0.9))
+      drop-shadow(0 0 10px rgba(0, 217, 255, 0.45));
     animation: navbarBorderShimmer 4s linear infinite;
   }
 
-.eyebrow {
+  .eyebrow {
     color: #72e7ce;
     font-size: 0.7rem;
     font-weight: 700;
@@ -303,14 +335,15 @@ textarea:focus-visible {
   }
 
   .hero-logo-glow {
-    filter:
-      drop-shadow(0 0 20px rgba(0, 255, 198, 0.48))
+    filter: drop-shadow(0 0 20px rgba(0, 255, 198, 0.48))
       drop-shadow(0 0 51px rgba(0, 217, 255, 0.21));
   }
 }
 
 html:not(.motion-ready) .site-shell,
-html:not(.motion-ready) .site-shell *:not(.faq-item):not(.faq-answer):not(.faq-icon),
+html:not(.motion-ready)
+  .site-shell
+  *:not(.faq-item):not(.faq-answer):not(.faq-icon),
 html:not(.motion-ready) .site-shell *::before,
 html:not(.motion-ready) .site-shell *::after {
   animation: none !important;
@@ -370,11 +403,15 @@ html:not(.motion-ready) .site-shell *::after {
 .faq-item[open] {
   border-color: rgba(0, 255, 198, 0.42);
   background-color: rgba(16, 36, 38, 0.82);
-  box-shadow: 0 14px 36px rgba(0, 255, 198, 0.07), inset 0 1px 0 rgba(223, 255, 250, 0.04);
+  box-shadow:
+    0 14px 36px rgba(0, 255, 198, 0.07),
+    inset 0 1px 0 rgba(223, 255, 250, 0.04);
 }
 
 .faq-icon {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms ease;
 }
 
 .faq-item[open] .faq-icon {
@@ -395,12 +432,31 @@ html:not(.motion-ready) .site-shell *::after {
   pointer-events: none;
   border-radius: 9999px;
   background: #ffffff;
-  box-shadow: 0 0 0.4rem 0.1rem #ffffff, 0 0 1rem 0.2rem rgba(0, 255, 216, 0.9);
+  box-shadow:
+    0 0 0.4rem 0.1rem #ffffff,
+    0 0 1rem 0.2rem rgba(0, 255, 216, 0.9);
   opacity: 0;
 }
 
 .logo-sparkle--active {
   animation: logoSparkle var(--sparkle-duration, 900ms) ease-out both;
+}
+
+.floating-whatsapp::before,
+.floating-whatsapp::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #25d366;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: whatsappRadar 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.floating-whatsapp::after {
+  animation-delay: 1.4s;
 }
 
 @keyframes logoSparkle {
@@ -417,6 +473,19 @@ html:not(.motion-ready) .site-shell *::after {
   100% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.25);
+  }
+}
+
+@keyframes whatsappRadar {
+  0% {
+    opacity: 0.34;
+    transform: scale(1);
+  }
+
+  72%,
+  100% {
+    opacity: 0;
+    transform: scale(2.35);
   }
 }
 
@@ -455,8 +524,12 @@ html:not(.motion-ready) .site-shell *::after {
 }
 
 @keyframes contactSuccessFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes contactSuccessDialogIn {
@@ -512,5 +585,10 @@ html:not(.motion-ready) .site-shell *::after {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+  }
+
+  .floating-whatsapp::before,
+  .floating-whatsapp::after {
+    animation: none;
   }
 }

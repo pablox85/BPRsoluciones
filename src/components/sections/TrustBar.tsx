@@ -19,15 +19,16 @@ const items = [
     description: "Optimizamos tu web para búsquedas de Google",
     icon: SearchCheck,
   },
- {
-  label: "Core Web Vitals",
-  description:
-    "Optimización de velocidad y experiencia de usuario para mejorar el rendimiento.",
-  icon: Gauge,
-},
+  {
+    label: "Core Web Vitals",
+    description:
+      "Optimización de velocidad y experiencia de usuario para mejorar el rendimiento.",
+    icon: Gauge,
+  },
   {
     label: "Analytics integrado",
-    description: "Conocé cuántas personas visitan tu sitio y qué acciones generan más consultas.",
+    description:
+      "Conocé cuántas personas visitan tu sitio y qué acciones generan más consultas.",
     icon: LineChart,
   },
   {
@@ -37,7 +38,8 @@ const items = [
   },
   {
     label: "Nuestros proyectos",
-    description: "Conocé algunos de los proyectos que desarrollamos para nuestros clientes.",
+    description:
+      "Conocé algunos de los proyectos que desarrollamos para nuestros clientes.",
     icon: FolderKanban,
     href: "/proyectos",
   },
@@ -111,9 +113,7 @@ export function TrustBar() {
             key={label}
             className={`stagger-card ${cardSurfaceClass} relative min-w-0 transition ${
               revealed ? "is-visible" : ""
-            } ${
-              openIndex === index ? "z-30" : "z-0"
-            } ${
+            } ${openIndex === index ? "z-30" : "z-0"} ${
               openIndex === index
                 ? "border-neon-mint/70 bg-ink-850 shadow-glow"
                 : "border-transparent bg-ink-900 hover:border-neon-cyan/30 hover:bg-ink-850"
@@ -129,8 +129,13 @@ export function TrustBar() {
               }
               className="relative z-10 flex min-h-20 min-w-0 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neon-mint/70"
             >
-              <Icon className="size-5 shrink-0 text-neon-mint" aria-hidden="true" />
-              <h2 className="min-w-0 flex-1 break-words text-sm font-semibold text-zinc-100">{label}</h2>
+              <Icon
+                className="size-5 shrink-0 text-neon-mint"
+                aria-hidden="true"
+              />
+              <h2 className="min-w-0 flex-1 break-words text-sm font-semibold text-zinc-100">
+                {label}
+              </h2>
               <ChevronDown
                 className={`size-4 shrink-0 text-zinc-500 transition ${
                   openIndex === index ? "rotate-180 text-neon-cyan" : ""

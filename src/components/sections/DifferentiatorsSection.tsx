@@ -77,7 +77,10 @@ export function DifferentiatorsSection() {
     const closeOnOutsidePointer = (event: PointerEvent) => {
       const target = event.target;
 
-      if (!(target instanceof Element) || !target.closest("[data-dropdown-card]")) {
+      if (
+        !(target instanceof Element) ||
+        !target.closest("[data-dropdown-card]")
+      ) {
         setOpenIndex(null);
       }
     };
@@ -123,7 +126,10 @@ export function DifferentiatorsSection() {
                 className="flex min-h-11 min-w-0 w-full items-center justify-between gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint/70"
               >
                 <span className="flex min-w-0 flex-1 items-center gap-4">
-                  <Icon className="size-6 shrink-0 text-neon-cyan" aria-hidden="true" />
+                  <Icon
+                    className="size-6 shrink-0 text-neon-cyan"
+                    aria-hidden="true"
+                  />
                   <span className="min-w-0 break-words font-heading text-lg font-semibold text-white">
                     {item.title}
                   </span>
@@ -143,11 +149,15 @@ export function DifferentiatorsSection() {
               <div
                 id={`differentiator-panel-${index}`}
                 className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                  isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  isOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
                 }`}
               >
                 <div className="min-h-0 overflow-hidden">
-                  <p className="mt-3 text-sm leading-6 text-zinc-400">{item.description}</p>
+                  <p className="mt-3 text-sm leading-6 text-zinc-400">
+                    {item.description}
+                  </p>
                 </div>
               </div>
             </article>

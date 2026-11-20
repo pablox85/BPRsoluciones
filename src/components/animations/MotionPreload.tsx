@@ -15,7 +15,11 @@ export function MotionPreload() {
       });
     };
 
-    document.fonts.ready.then(enableMotion, enableMotion);
+    // `document.fonts.ready` can remain pending during hydration in development,
+    // leaving the global motion guard enabled forever. The first paint is already
+    // protected by the requestAnimationFrame, so motion does not need to wait for
+    // every font resource to settle.
+    enableMotion();
 
     return () => {
       active = false;

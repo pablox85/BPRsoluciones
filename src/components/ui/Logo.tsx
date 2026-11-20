@@ -9,7 +9,10 @@ export function Logo() {
 
   useEffect(() => {
     const sparkle = sparkleRef.current;
-    if (!sparkle || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      !sparkle ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
@@ -17,7 +20,10 @@ export function Logo() {
     const moveSparkle = () => {
       sparkle.style.setProperty("--sparkle-x", `${18 + Math.random() * 64}%`);
       sparkle.style.setProperty("--sparkle-y", `${15 + Math.random() * 54}%`);
-      sparkle.style.setProperty("--sparkle-duration", `${700 + Math.random() * 500}ms`);
+      sparkle.style.setProperty(
+        "--sparkle-duration",
+        `${700 + Math.random() * 500}ms`,
+      );
       sparkle.classList.remove("logo-sparkle--active");
       void sparkle.offsetWidth;
       sparkle.classList.add("logo-sparkle--active");
@@ -30,7 +36,11 @@ export function Logo() {
   }, []);
 
   return (
-    <Link href="/" className="relative flex min-h-11 items-center" aria-label="BPR Soluciones">
+    <Link
+      href="/"
+      className="relative flex min-h-11 items-center"
+      aria-label="BPR Soluciones"
+    >
       <Image
         src="/images/bpr-header.webp"
         alt="BPR Soluciones"

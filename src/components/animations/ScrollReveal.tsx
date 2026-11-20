@@ -56,7 +56,9 @@ export function ScrollReveal() {
 
       elements.forEach((element) => observer?.observe(element));
       revealVisibleElements();
-      window.addEventListener("scroll", revealVisibleElements, { passive: true });
+      window.addEventListener("scroll", revealVisibleElements, {
+        passive: true,
+      });
       window.addEventListener("resize", revealVisibleElements);
 
       return () => {

@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     "",
     "/servicios",
+    "/diseno-web-uruguay",
     "/desarrollo-web-uruguay",
     "/proyectos",
     "/preguntas-frecuentes",
@@ -12,11 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/contacto",
     ...blogArticles.map((article) => `/blog/${article.slug}`),
   ];
-  const now = new Date();
-
   return pages.map((path) => ({
     url: new URL(path || "/", siteConfig.domain).toString(),
-    lastModified: now,
     changeFrequency: path === "" ? "weekly" : "monthly",
     priority: path === "" ? 1 : path.startsWith("/blog/") ? 0.7 : 0.8,
   }));

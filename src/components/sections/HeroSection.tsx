@@ -36,12 +36,12 @@ export function HeroSection() {
           </ul>
           <div className="mt-[clamp(0.75rem,2vw,1.25rem)] max-w-xl space-y-[clamp(0.75rem,1.5vw,1rem)] text-[clamp(0.95rem,1.5vw,1.125rem)] leading-[1.65] text-zinc-300">
             <p>
-              Diseñamos páginas web rápidas y modernas para negocios y empresas de Uruguay,
-              diseñadas para convertir visitas en consultas.
+              Diseñamos páginas web rápidas y modernas para negocios y empresas
+              de Uruguay, diseñadas para convertir visitas en consultas.
             </p>
             <p>
-              También desarrollamos automatizaciones con inteligencia artificial y software a
-              medida para ahorrar tiempo y optimizar procesos.
+              También desarrollamos automatizaciones con inteligencia artificial
+              y software a medida para ahorrar tiempo y optimizar procesos.
             </p>
           </div>
           <div

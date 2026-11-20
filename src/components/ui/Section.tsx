@@ -29,15 +29,15 @@ export function SectionHeader({
 
   return (
     <div className="mb-10 max-w-3xl sm:mb-14">
-      {eyebrow ? (
-        <p className="eyebrow mb-4">
-          {eyebrow}
-        </p>
-      ) : null}
+      {eyebrow ? <p className="eyebrow mb-4">{eyebrow}</p> : null}
       <Heading className="max-w-2xl font-heading text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl">
         {title}
       </Heading>
-      {text ? <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">{text}</p> : null}
+      {text ? (
+        <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">
+          {text}
+        </p>
+      ) : null}
     </div>
   );
 }

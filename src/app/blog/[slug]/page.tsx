@@ -15,7 +15,7 @@ const articleMetadata: Record<
   (typeof blogArticles)[number]["slug"],
   { title: string; description: string }
 > = {
-    "web-rapida-vs-web-linda": {
+  "web-rapida-vs-web-linda": {
     title: "Web rápida o web linda: ¿qué convierte más?",
     description:
       "Descubrí cómo combinar diseño, velocidad y una navegación clara para mejorar la experiencia móvil y convertir más visitas en consultas para tu empresa.",
@@ -59,7 +59,9 @@ export function generateStaticParams() {
   return blogArticles.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticle(slug);
 
@@ -80,11 +82,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   return (
     <div className="page-theme page-theme-blog">
-      <BreadcrumbJsonLd items={[
-        { name: "Inicio", path: "/" },
-        { name: "Blog", path: "/blog" },
-        { name: article.title, path: `/blog/${article.slug}` },
-      ]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Inicio", path: "/" },
+          { name: "Blog", path: "/blog" },
+          { name: article.title, path: `/blog/${article.slug}` },
+        ]}
+      />
       <BlogPostingJsonLd
         title={article.title}
         description={articleMetadata[article.slug].description}
