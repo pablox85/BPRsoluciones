@@ -23,10 +23,20 @@ const projects = [
     highlightBackDescription: true,
     backDescriptionNoWrapDesktop: true,
     backDescription: "Empresas que contrataron nuestros servicios.",
+    caseStudies: [
+      {
+        href: "/proyectos/casa-protegida",
+        label: "Caso Casa Protegida",
+      },
+      {
+        href: "/proyectos/polarizados-del-este",
+        label: "Caso Polarizados del Este",
+      },
+    ],
     companyLinks: [
       {
         href: "https://www.polarizadosdeleste.com/?utm_source=BprSoluciones",
-        linkLabel: "Polarizados del este",
+        linkLabel: "Polarizados del Este",
         previewImages: [
           "/images/screenpde01.png",
           "/images/screenpde02.png",

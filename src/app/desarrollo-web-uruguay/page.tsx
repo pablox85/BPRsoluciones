@@ -8,10 +8,10 @@ import { Section, SectionHeader } from "@/components/ui/Section";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Desarrollo web en Uruguay para empresas",
+  title: "Desarrollo web a medida en Uruguay",
   path: "/desarrollo-web-uruguay",
   description:
-    "Desarrollo web en Uruguay para empresas que buscan una página rápida, profesional y preparada para generar consultas. Conocé nuestros planes y soluciones a medida.",
+    "Desarrollo web a medida para empresas en Uruguay. Creamos paneles internos y conectamos herramientas para ordenar información y automatizar tareas repetitivas.",
 });
 
 export default function DesarrolloWebUruguayPage() {
@@ -29,25 +29,25 @@ export default function DesarrolloWebUruguayPage() {
       <Section className="pt-10 sm:pt-14 lg:pt-16">
         <div className="scroll-reveal reveal-up">
           <SectionHeader
-            eyebrow="Desarrollo web"
-            title="Desarrollo web en Uruguay para empresas que quieren crecer"
-            text="Creamos páginas web claras, rápidas y pensadas para transformar visitas en consultas. Combinamos estrategia comercial, tecnología y una base preparada para Google."
+            eyebrow="Sistemas e integraciones"
+            title="Desarrollo web a medida en Uruguay"
+            text="Desarrollamos herramientas para cuando tu negocio necesita algo más que una página informativa: centralizar datos, conectar sistemas o simplificar un proceso de trabajo."
             heading="h1"
           />
         </div>
         <div className="grid gap-5 md:grid-cols-3">
           {[
             [
-              "Una web con un objetivo",
-              "Definimos la estructura y los mensajes para que cada sección ayude a tu empresa a explicar mejor lo que ofrece y facilitar el contacto.",
+              "Paneles y herramientas internas",
+              "Reuní consultas, estados o información de trabajo en un panel para que tu equipo sepa qué está pendiente sin revisar varias planillas.",
             ],
             [
-              "Rendimiento y experiencia",
-              "Diseñamos sitios adaptados a celulares, rápidos de navegar y fáciles de mantener para que la experiencia acompañe a tu propuesta.",
+              "Integraciones entre sistemas",
+              "Si tu web recibe una solicitud, podemos evaluar cómo pasar esos datos al sistema que ya usás sin copiarlos a mano, según las integraciones disponibles.",
             ],
             [
-              "Base para posicionar",
-              "Trabajamos títulos, contenido, estructura técnica y medición desde el inicio para que el sitio pueda ganar visibilidad de forma sostenida.",
+              "Automatización de tareas",
+              "Definimos qué pasos se pueden automatizar, como enviar un aviso o registrar una solicitud, y cuáles conviene que siga revisando una persona.",
             ],
           ].map(([title, text], index) => (
             <article
@@ -66,31 +66,31 @@ export default function DesarrolloWebUruguayPage() {
       <Section className="pt-0">
         <div className="scroll-reveal reveal-up max-w-3xl rounded-3xl border border-neon-cyan/20 bg-ink-900/70 p-6 sm:p-10">
           <h2 className="font-heading text-2xl font-semibold text-white sm:text-3xl">
-            Elegí el punto de partida adecuado
+            Empezamos por un proceso concreto
           </h2>
           <p className="mt-4 text-base leading-7 text-zinc-300">
-            Desde una landing para presentar tu negocio hasta una web
-            corporativa o una solución a medida, el alcance se adapta a lo que
-            necesitás hoy y a cómo querés crecer mañana.
+            Contanos qué tarea repetís, dónde están los datos y qué herramientas
+            usa tu equipo. Con eso evaluamos qué se puede integrar y qué tiene
+            sentido resolver primero.
           </p>
           <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold">
             <Link
-              href="/servicios"
+              href="/contacto"
               className="text-neon-mint underline underline-offset-4 hover:text-white"
             >
-              Ver planes y precios
+              Consultar por un desarrollo a medida
             </Link>
             <Link
-              href="/blog"
+              href="/servicios#soluciones-a-medida"
               className="text-neon-cyan underline underline-offset-4 hover:text-white"
             >
-              Leer guías sobre web y SEO
+              Ver soluciones a medida
             </Link>
             <Link
               href="/diseno-web-uruguay"
               className="text-neon-cyan underline underline-offset-4 hover:text-white"
             >
-              Conocer nuestro enfoque de diseño web
+              Ver diseño web para presentar mi empresa
             </Link>
           </div>
         </div>

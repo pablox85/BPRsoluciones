@@ -38,7 +38,7 @@ const articleMetadata: Record<
   "cuanto-cuesta-pagina-web-uruguay": {
     title: "Cuánto cuesta una página web en Uruguay",
     description:
-      "Conocé qué define el precio de una página web en Uruguay, qué conviene incluir y cómo elegir un alcance alineado con los objetivos de tu empresa.",
+      "Compará precios de una landing, una web corporativa y una web con automatización en Uruguay. Conocé qué incluyen los planes de BPR y qué costos conviene confirmar.",
   },
   "como-elegir-desarrollo-web-uruguay": {
     title: "Cómo elegir desarrollo web en Uruguay",

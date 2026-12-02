@@ -13,6 +13,7 @@ type Project = {
   backDescriptionNoWrapDesktop?: boolean;
   backDescription2?: string;
   highlightBackDescription2?: boolean;
+  caseStudies?: { href: string; label: string }[];
   companyLinks?: {
     href: string;
     linkLabel: string;

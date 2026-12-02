@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { answerHighlightStyle } from "@/components/ui/answerHighlightStyle";
 
 type ProjectCardProps = {
@@ -14,6 +15,7 @@ type ProjectCardProps = {
   backDescriptionNoWrapDesktop?: boolean;
   backDescription2?: string;
   highlightBackDescription2?: boolean;
+  caseStudies?: { href: string; label: string }[];
   companyLinks?: {
     href: string;
     linkLabel: string;
@@ -39,6 +41,7 @@ export function ProjectCard({
   backDescriptionNoWrapDesktop,
   backDescription2,
   highlightBackDescription2,
+  caseStudies,
   companyLinks,
   href,
   linkLabel,
@@ -172,6 +175,21 @@ export function ProjectCard({
             <span className="mt-6 inline-flex text-sm font-semibold text-neon-mint">
               Hacé clic para saber más
             </span>
+            {caseStudies && caseStudies.length > 0 && (
+              <ul aria-label="Casos de diseño web" className="mt-2">
+                {caseStudies.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      tabIndex={isFlipped ? -1 : undefined}
+                      className={`inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-neon-mint underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint ${isFlipped ? "pointer-events-none" : "pointer-events-auto"}`}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 

@@ -9,6 +9,11 @@ type BlogArticleData = {
   readingTime: string;
   lead: string;
   leadBullet?: boolean;
+  comparison?: {
+    title: string;
+    rows: readonly { name: string; price: string; includes: string }[];
+    note: string;
+  };
   sections: readonly {
     title: string;
     paragraphs: readonly string[];
@@ -69,6 +74,56 @@ export function BlogArticle({ article }: { article: BlogArticleData }) {
         </p>
       )}
 
+      {article.comparison && (
+        <section className="mt-8 max-w-3xl" aria-labelledby="plan-comparison">
+          <h2
+            id="plan-comparison"
+            className="font-heading text-xl font-semibold text-white sm:text-2xl"
+          >
+            {article.comparison.title}
+          </h2>
+          <table className="mt-3 w-full table-fixed border-y border-white/10 text-left text-sm leading-6 text-zinc-300 sm:text-base">
+            <caption className="sr-only">
+              Planes web BPR: precio inicial y alcance
+            </caption>
+            <thead className="border-b border-white/10 text-white">
+              <tr>
+                <th scope="col" className="w-[38%] py-2 pr-2 sm:w-1/3 sm:pr-4">
+                  Plan y precio inicial
+                </th>
+                <th scope="col" className="py-2">
+                  Qué incluye
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {article.comparison.rows.map(({ name, price, includes }) => (
+                <tr key={name} className="align-top">
+                  <th
+                    scope="row"
+                    className="py-3 pr-2 font-semibold text-white sm:pr-4"
+                  >
+                    {name}
+                    <span className="block font-medium text-neon-mint">
+                      {price}
+                    </span>
+                  </th>
+                  <td className="py-3">{includes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-base leading-7 text-zinc-300">
+            {article.comparison.note}
+          </p>
+          <Link
+            href="/servicios"
+            className="mt-3 inline-flex min-h-11 items-center font-semibold text-neon-mint underline underline-offset-4"
+          >
+            Ver todos los planes y sus detalles
+          </Link>
+        </section>
+      )}
       <div className="mt-10 grid gap-8">
         {article.sections.map((section) => (
           <section key={section.title}>

@@ -11,21 +11,21 @@ export const metadata: Metadata = buildMetadata({
   title: "Diseño web en Uruguay para empresas",
   path: "/diseno-web-uruguay",
   description:
-    "Diseño web en Uruguay para empresas que necesitan presentar mejor sus servicios y generar consultas. Sitios claros, adaptados a celulares y preparados para crecer.",
+    "Diseñamos páginas web para empresas en Uruguay: servicios claros, navegación desde el celular y contacto por WhatsApp o formulario. Mirá un caso real y los planes.",
 });
 
 const principles = [
   {
-    title: "Información que se entiende",
-    text: "Ordenamos servicios, mensajes y llamados a la acción para que quien llega a tu sitio sepa qué ofrecés y cómo puede contactarte.",
+    title: "Servicios fáciles de encontrar",
+    text: "Ordenamos lo que ofrecés, a quién atendés y qué trabajos podés mostrar para que el visitante sepa si tu servicio es lo que necesita antes de escribirte.",
   },
   {
-    title: "Diseño pensado para usar",
-    text: "Cada página se adapta a celulares, tablets y computadoras. Priorizamos una navegación clara y una lectura cómoda en cada pantalla.",
+    title: "Pensada para el celular",
+    text: "Adaptamos textos, imágenes y navegación a pantallas chicas. La información importante tiene que leerse sin ampliar la pantalla ni recorrer un menú largo.",
   },
   {
-    title: "Una base para crecer",
-    text: "Diseñamos con estructura, rendimiento y medición en mente para que el sitio pueda sumar contenido, servicios y mejoras con el tiempo.",
+    title: "Contacto a mano",
+    text: "Ubicamos WhatsApp o el formulario donde el visitante ya tiene la información necesaria para consultar.",
   },
 ];
 
@@ -42,8 +42,8 @@ export default function DisenoWebUruguayPage() {
         <div className="scroll-reveal reveal-up">
           <SectionHeader
             eyebrow="Diseño web para empresas"
-            title="Diseño web en Uruguay para explicar mejor lo que hace tu empresa"
-            text="Creamos sitios claros y profesionales para presentar tus servicios, facilitar el contacto y acompañar el crecimiento de tu negocio."
+            title="Diseño web para empresas en Uruguay"
+            text="Diseñamos páginas para que tus clientes entiendan qué hacés, vean ejemplos de tu trabajo y sepan cómo pedirte un presupuesto."
             heading="h1"
           />
         </div>
@@ -67,15 +67,20 @@ export default function DisenoWebUruguayPage() {
       <Section className="pt-0">
         <div className="scroll-reveal reveal-up max-w-3xl rounded-3xl border border-neon-cyan/20 bg-ink-900/70 p-6 sm:p-10">
           <h2 className="font-heading text-2xl font-semibold text-white sm:text-3xl">
-            Definimos el alcance antes de diseñar
+            Casa Protegida: una web para mostrar trabajos y recibir consultas
           </h2>
           <p className="mt-4 text-base leading-7 text-zinc-300">
-            Una landing, un sitio corporativo y una solución a medida requieren
-            estructuras distintas. Revisamos el objetivo de la web, los
-            contenidos disponibles y el canal de contacto más útil para tu
-            empresa antes de definir el trabajo.
+            Casa Protegida instala redes de protección. Organizamos sus
+            servicios y fotos para que el visitante pueda ver ejemplos de
+            instalación y consultar por WhatsApp desde el celular.
           </p>
           <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold">
+            <Link
+              href="/proyectos/casa-protegida"
+              className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 hover:text-white"
+            >
+              Ver el caso de Casa Protegida
+            </Link>
             <Link
               href="/servicios"
               className="text-neon-mint underline underline-offset-4 hover:text-white"
@@ -86,7 +91,7 @@ export default function DisenoWebUruguayPage() {
               href="/desarrollo-web-uruguay"
               className="text-neon-cyan underline underline-offset-4 hover:text-white"
             >
-              Ver desarrollo web para empresas
+              Ver integraciones y desarrollo a medida
             </Link>
           </div>
         </div>

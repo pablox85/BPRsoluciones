@@ -408,7 +408,28 @@ export const blogArticles = [
     title: "Cuánto cuesta una página web en Uruguay y qué conviene incluir",
     category: "Páginas web para empresas",
     readingTime: "4 min de lectura",
-    lead: "El precio de una página web no depende solo de cuántas secciones tiene. También cambia según el objetivo comercial, el contenido, las integraciones y el nivel de acompañamiento que necesita tu empresa.",
+    lead: "En BPR Soluciones, una landing parte de USD 150, una web corporativa de USD 450 y una web con automatización de USD 1.000. Son precios iniciales: el presupuesto final depende de las secciones, los contenidos y las integraciones que necesites.",
+    comparison: {
+      title: "Compará los planes de páginas web",
+      rows: [
+        {
+          name: "Starter",
+          price: "USD 150",
+          includes: "Landing para presentar un servicio, con una vía de contacto y estadísticas de visitas.",
+        },
+        {
+          name: "Business",
+          price: "USD 450",
+          includes: "Web corporativa con secciones de empresa, servicios y contacto, base SEO y analítica.",
+        },
+        {
+          name: "Premium",
+          price: "USD 1.000",
+          includes: "Web con automatización de consultas y procesos, integraciones y paneles de resultados.",
+        },
+      ],
+      note: "Los tres planes incluyen hosting por un año. Antes de contratar, confirmá cuánto cuesta renovarlo y si el dominio, su renovación o el mantenimiento se presupuestan aparte.",
+    },
     sections: [
       {
         title: "Empezá por el objetivo, no por una lista de funciones",
@@ -422,18 +443,6 @@ export const blogArticles = [
         paragraphs: [
           "Una base sólida contempla diseño adaptable a celulares, una estructura clara, velocidad de carga, canales de contacto y medición de visitas. Son elementos que ayudan a que el sitio funcione como una herramienta comercial.",
           "También conviene revisar quién prepara los textos, las imágenes, el dominio y el soporte posterior. Tener esos puntos claros desde el inicio evita costos o demoras inesperadas.",
-        ],
-      },
-      {
-        title: "Precios de referencia para empezar",
-        paragraphs: [
-          "En BPR Soluciones, una landing parte de USD 150, una web corporativa parte de USD 450 y una web con automatización y una estructura más amplia parte de USD 1000. El alcance final se confirma antes de comenzar según las secciones, contenidos e integraciones necesarias.",
-          "Los planes incluyen hosting por un año. Antes de contratar, conviene dejar claros los costos de renovación, el mantenimiento posterior y quién prepara los textos e imágenes para evitar sorpresas.",
-        ],
-        bullets: [
-          "Landing Starter desde USD 150, con una estructura clara para presentar un servicio y generar consultas.",
-          "Web Business desde USD 450, con secciones comerciales, analítica y una base para posicionamiento.",
-          "Web Premium desde USD 1000, con automatización, métricas y una arquitectura preparada para crecer.",
         ],
       },
       {

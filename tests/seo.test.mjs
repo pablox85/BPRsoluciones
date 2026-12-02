@@ -44,6 +44,8 @@ const files = [
   "diseno-web-uruguay.html",
   "desarrollo-web-uruguay.html",
   "proyectos.html",
+  "proyectos/casa-protegida.html",
+  "proyectos/polarizados-del-este.html",
   "preguntas-frecuentes.html",
   "blog.html",
   "contacto.html",
@@ -188,5 +190,44 @@ test("sitemap and robots use canonical origin, contain only public pages", () =>
     readFileSync(root + "robots.txt.body", "utf8").includes(
       "Sitemap: https://bprsoluciones.uy/sitemap.xml",
     ),
+  );
+});
+
+test("case, pricing and service pages expose the new content and links", async () => {
+  const publishedHtml = (name) => readFileSync(root + name + ".html", "utf8");
+  const casePath = "/proyectos/casa-protegida";
+  const projects = publishedHtml("proyectos");
+  assert(projects.includes(`href="${casePath}"`));
+  assert(projects.includes("Caso Casa Protegida"));
+  assert(projects.includes('href="/proyectos/polarizados-del-este"'));
+  assert(projects.includes("Caso Polarizados del Este"));
+  const polarizados = publishedHtml("proyectos/polarizados-del-este");
+  assert(polarizados.includes("Cómo hicimos la web de Polarizados del Este"));
+  for (const asset of ["/images/screenpde02.png", "/images/screenpde03.png"]) {
+    assert(polarizados.includes(encodeURIComponent(asset)));
+  }
+  assert(projects.includes("https://www.polarizadosdeleste.com/"));
+  assert(projects.includes("https://www.casaprotegida.uy/"));
+
+  const casePage = publishedHtml("proyectos/casa-protegida");
+  for (const suffix of ["inicio", "galeria"]) {
+    const asset = `/images/projects/casa-protegida-${suffix}.webp`;
+    const { width, height } = await sharp("public" + asset).metadata();
+    assert.deepEqual([width, height], [1280, 900]);
+    assert(casePage.includes(encodeURIComponent(asset)));
+  }
+  assert(casePage.includes('href="/diseno-web-uruguay"'));
+  assert(publishedHtml("diseno-web-uruguay").includes(`href="${casePath}"`));
+  const development = publishedHtml("desarrollo-web-uruguay");
+  assert(development.includes("Integraciones entre sistemas"));
+  assert(development.includes('href="/servicios#soluciones-a-medida"'));
+
+  const article = publishedHtml("blog/cuanto-cuesta-pagina-web-uruguay");
+  const table = article.indexOf("<table");
+  assert(table > 0);
+  assert(article.slice(0, table).includes("una landing parte de USD 150"));
+  assert.deepEqual(
+    [...article.matchAll(/<th scope="row"[^>]*>(Starter|Business|Premium)/g)].map((match) => match[1]),
+    ["Starter", "Business", "Premium"],
   );
 });
