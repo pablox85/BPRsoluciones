@@ -34,7 +34,6 @@ la verificación del dominio.
 
 ```bash
 NEXT_PUBLIC_SITE_URL=https://tu-dominio.com
-NEXT_PUBLIC_WHATSAPP_URL=https://wa.me/59800000000
 NEXT_PUBLIC_EMAIL=hola@tu-dominio.com
 NEXT_PUBLIC_CALENDAR_URL=https://cal.com/tu-usuario
 NEXT_PUBLIC_CLARITY_ID=

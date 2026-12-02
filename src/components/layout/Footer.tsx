@@ -43,7 +43,7 @@ export function Footer() {
             className="group flex min-h-11 items-center gap-2 text-zinc-400 hover:text-white"
           >
             <FaWhatsapp className="size-4" aria-hidden="true" />
-            +59891343651
+            {siteConfig.phoneNumber}
             <ArrowUpRight
               className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               aria-hidden="true"

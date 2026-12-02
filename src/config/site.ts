@@ -1,13 +1,15 @@
 import { normalizeSiteUrl } from "@/lib/seo/site-url";
 import { title } from "node:process";
 
+const phoneNumber = "+59893817504";
+
 export const siteConfig = {
   name: "BPR Soluciones",
   domain: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   description:
     "Desarrollo web, automatización con inteligencia artificial y software a medida para empresas en Uruguay. Soluciones digitales para generar consultas y ahorrar tiempo.",
-  whatsappUrl:
-    process.env.NEXT_PUBLIC_WHATSAPP_URL ?? "https://wa.me/59891343651",
+  phoneNumber,
+  whatsappUrl: `https://wa.me/${phoneNumber.slice(1)}`,
   instagramUrl: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? null,
   email: process.env.NEXT_PUBLIC_EMAIL?.trim() || "info@bprsoluciones.uy",
   calendarUrl:

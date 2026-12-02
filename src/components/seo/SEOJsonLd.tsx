@@ -17,7 +17,7 @@ export function SEOJsonLd() {
             email: siteConfig.email,
             contactPoint: {
               "@type": "ContactPoint",
-              telephone: "+59891343651",
+              telephone: siteConfig.phoneNumber,
               contactType: "customer service",
               availableLanguage: "es",
               areaServed: "UY",
