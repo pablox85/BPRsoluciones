@@ -209,9 +209,10 @@ export function ProjectCard({
                   }) => (
                     <li key={companyHref}>
                       <div
-                        ref={companyPreviewRef}
+                        ref={previewImages?.length ? companyPreviewRef : undefined}
                         className="group/company pointer-events-auto relative inline-flex"
                         onMouseEnter={() => {
+                          if (!previewImages?.length) return;
                           if (companyPreviewCloseTimeoutRef.current) {
                             window.clearTimeout(
                               companyPreviewCloseTimeoutRef.current,

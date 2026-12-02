@@ -33,6 +33,10 @@ const projects = [
           "/images/screenpde03.png",
         ],
       },
+      {
+        href: "https://www.casaprotegida.uy/?utm_source=BprSoluciones",
+        linkLabel: "Casa Protegida",
+      },
     ],
     accent: "from-neon-mint/25 via-ink-850 to-ink-950",
   },
