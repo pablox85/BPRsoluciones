@@ -17,6 +17,8 @@ export function Header() {
   );
 
   useLayoutEffect(() => {
+    if (window.location.hash) return;
+
     const scrollRoot = document.documentElement;
     const previousScrollBehavior = scrollRoot.style.scrollBehavior;
 
@@ -160,7 +162,7 @@ export function Header() {
         onClose={() => {
           setIsMenuOpen(false);
           if (menuButtonRef.current?.getClientRects().length) {
-            menuButtonRef.current.focus();
+            menuButtonRef.current.focus({ preventScroll: true });
           }
         }}
         onClick={(event) => {

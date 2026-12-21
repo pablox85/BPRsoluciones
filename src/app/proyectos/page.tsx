@@ -102,9 +102,9 @@ export default function ProjectsPage() {
               Mirá cómo resolvimos dos necesidades concretas en Casa Protegida y Polarizados del Este. También podés explorar nuestras soluciones de automatización y desarrollo a medida.
             </p>
             <div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold">
-              <Link href="#proyectos" className="rounded-sm text-neon-mint underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint">
+              <a href="#proyectos" className="rounded-sm text-neon-mint underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint">
                 Ver trabajos y soluciones
-              </Link>
+              </a>
               <Link href="/contacto" className="rounded-sm text-zinc-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint">
                 Pedir presupuesto
               </Link>
@@ -113,7 +113,7 @@ export default function ProjectsPage() {
         </header>
       </Section>
       <Section className="pt-8 lg:pt-12">
-        <div id="proyectos" className="scroll-mt-24">
+        <div id="proyectos" className="section-fade-target scroll-mt-24">
           <ProjectCards projects={projects} />
         </div>
         <div className="mt-10">

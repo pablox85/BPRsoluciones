@@ -321,6 +321,22 @@ html:not(.motion-ready) .site-shell *::after {
   transition: none !important;
 }
 
+/* Keep navigation and floating controls still; only fade the destination. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-content[data-route-entering] {
+    animation: bprNavigationFade 280ms ease-out;
+  }
+
+  .page-content .section-fade-target:target {
+    animation: bprNavigationFade 460ms ease-out;
+  }
+}
+
+@keyframes bprNavigationFade {
+  from { opacity: 0.38; }
+  to { opacity: 1; }
+}
+
 .reveal-up {
   opacity: 1;
   transform: none;

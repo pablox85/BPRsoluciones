@@ -32,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="dark motion-ready">
+    <html lang="es" className="dark motion-ready" data-scroll-behavior="smooth">
       <body
         className={`${manrope.variable} ${spaceGrotesk.variable} antialiased`}
       >
