@@ -53,11 +53,12 @@ export function HeroSection() {
             </p>
             <span aria-hidden="true" className="size-2 rounded-full bg-neon-mint" />
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-ink-950 sm:aspect-[16/11]">
+          <div data-hero-project-image className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-ink-950 sm:aspect-[16/11]">
             <Image
               src="/images/projects/casa-protegida-inicio.webp"
               alt="Vista de la página de inicio de Casa Protegida"
               fill
+              preload
               sizes="(min-width: 1280px) 500px, (min-width: 1024px) 44vw, 92vw"
               className="object-cover object-top"
             />
