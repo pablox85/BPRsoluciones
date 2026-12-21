@@ -21,8 +21,8 @@ export default function HomePage() {
     <div className="page-theme page-theme-home">
       <FaqJsonLd page="home" />
       <HeroSection />
-      <TrustBar />
       <ServicesSection showDetailsLinks />
+      <TrustBar />
       <DifferentiatorsSection />
       <ProcessSection />
       <FaqSection page="home" />
