@@ -6,7 +6,7 @@ import {
   FolderKanban,
   Gauge,
   LineChart,
-  MapPin,
+  Star,
   SearchCheck,
 } from "lucide-react";
 import Link from "next/link";
@@ -18,6 +18,12 @@ import { cardSurfaceClass } from "@/components/ui/Card";
 const googleReviewCount = 4;
 const googleRating = "5,0";
 const googleBusinessUrl = "https://share.google/UrT0Lj4z0n8rvxSNJ";
+
+// Short excerpts, in the original wording, from the two written reviews.
+const googleReviewExcerpts = [
+  { text: "Tremendo trabajo en el diseño y funcionalidad de la página web", shortened: true },
+  { text: "hicieron que una tarea que yo sentía complicada se hiciera muy sencilla.", shortened: false },
+];
 
 const items = [
   {
@@ -113,25 +119,51 @@ export function TrustBar() {
       aria-label="Confianza"
       className="px-4 sm:px-6 lg:px-8"
     >
-      <div className="mx-auto mb-3 flex max-w-6xl flex-col gap-4 rounded-2xl border border-white/10 bg-ink-900 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="flex items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full border border-neon-mint/20 bg-neon-mint/5">
-            <MapPin className="size-5 text-neon-mint" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-zinc-100">BPR Soluciones en Google</p>
-            <p className="mt-1 text-sm text-zinc-300">
+      <section
+        id="resenas"
+        aria-labelledby="resenas-heading"
+        className="mx-auto mb-4 max-w-6xl scroll-mt-36 rounded-2xl border border-white/10 bg-ink-900 p-4 sm:p-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <p className="eyebrow">Opiniones en Google</p>
+            <h2 id="resenas-heading" className="mt-2 font-heading text-xl font-semibold text-white sm:text-2xl">
+              Lo que dicen nuestros clientes
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-zinc-200">
+            <span aria-hidden="true" className="flex shrink-0 gap-0.5 text-amber-300">
+              {Array.from({ length: 5 }, (_, index) => (
+                <Star key={index} className="size-4 fill-current" />
+              ))}
+            </span>
+            <span className="font-semibold tabular-nums">
               {googleRating} de 5 · {googleReviewCount} reseñas
-            </p>
+            </span>
           </div>
         </div>
-        <a
-          href={googleBusinessUrl}
-          className="w-fit rounded-sm text-sm font-semibold text-neon-mint underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint"
-        >
-          Ver reseñas en Google
-        </a>
-      </div>
+        <ul aria-label="Extractos de reseñas de Google" className="mt-4 grid gap-3 sm:grid-cols-2">
+          {googleReviewExcerpts.map(({ text, shortened }) => (
+            <li key={text} className="min-w-0 rounded-xl border border-white/10 bg-white/[0.035] p-4">
+              <blockquote className="break-words text-sm leading-relaxed text-zinc-100">
+                <p>“{text}{shortened ? "…" : ""}”</p>
+              </blockquote>
+              <p className="mt-2 text-xs font-medium text-zinc-400">Extracto de una reseña de Google · 5 de 5</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <p className="text-xs leading-relaxed text-zinc-400">
+            Las otras dos valoraciones son de 5 estrellas y no incluyen texto.
+          </p>
+          <a
+            href={googleBusinessUrl}
+            className="inline-flex min-h-10 items-center rounded-sm text-sm font-semibold text-neon-mint underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint"
+          >
+            Ver las 4 reseñas en Google
+          </a>
+        </div>
+      </section>
       <div className="mx-auto grid max-w-6xl grid-cols-2 items-start gap-3 md:grid-cols-5">
         {items.map(({ label, description, icon: Icon, href }, index) => (
           <article
