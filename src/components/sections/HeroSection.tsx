@@ -1,81 +1,80 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { ButtonLink } from "@/components/ui/Buttons";
 import { siteConfig } from "@/config/site";
 
+const secondaryLink =
+  "inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-zinc-200 underline decoration-white/25 underline-offset-4 hover:text-white hover:decoration-neon-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint motion-safe:transition-colors";
+
 export function HeroSection() {
   return (
-    <section className="overflow-x-clip px-[clamp(1rem,4vw,2rem)] pb-[clamp(2.5rem,6vw,7rem)] pt-[clamp(1.5rem,5vw,5rem)]">
-      <div className="mx-auto grid max-w-6xl items-center gap-[clamp(1.5rem,4vw,3rem)] lg:grid-cols-[1.05fr_0.95fr]">
+    <section className="overflow-x-clip px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-16 lg:px-8 lg:pb-20 lg:pt-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_0.95fr] lg:gap-14">
         <div className="min-w-0">
-          <p className="eyebrow mb-[clamp(0.75rem,2vw,1.25rem)] inline-flex border-l-2 border-neon-mint pl-3">
-            BPR soluciones digitales
+          <p className="eyebrow mb-5 flex items-center gap-3">
+            <span className="h-px w-7 bg-neon-mint" aria-hidden="true" />
+            Estudio digital · Uruguay
           </p>
-          <h1 className="max-w-2xl font-heading text-[clamp(2rem,4.5vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.055em] text-white">
-            Tu página web profesional desde USD 150.
+          <h1 className="max-w-xl text-balance font-heading text-[clamp(2.5rem,6vw,4.65rem)] font-semibold leading-[1.03] tracking-[-0.055em] text-white">
+            Diseño web para empresas en Uruguay
           </h1>
-          <ul
-            aria-label="Beneficios principales"
-            className="mt-[clamp(0.75rem,2vw,1.5rem)] grid max-w-2xl gap-1 text-[clamp(1.15rem,2.5vw,1.5rem)] font-medium leading-[1.35] text-zinc-100"
-          >
-            {[
-              "Conseguí más clientes.",
-              "Mostrá tu negocio.",
-              "Generá consultas.",
-            ].map((item) => (
-              <li key={item} className="flex items-baseline gap-3">
-                <Check
-                  className="size-4 shrink-0 text-neon-mint"
-                  aria-hidden="true"
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-[clamp(0.75rem,2vw,1.25rem)] max-w-xl space-y-[clamp(0.75rem,1.5vw,1rem)] text-[clamp(0.95rem,1.5vw,1.125rem)] leading-[1.65] text-zinc-300">
-            <p>
-              Diseñamos páginas web rápidas y modernas para negocios y empresas
-              de Uruguay, diseñadas para convertir visitas en consultas.
-            </p>
-            <p>
-              También desarrollamos automatizaciones con inteligencia artificial
-              y software a medida para ahorrar tiempo y optimizar procesos.
-            </p>
-          </div>
-          <div
-            data-hero-cta
-            className="mt-[clamp(1rem,2.5vw,2rem)] grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3 [&>a:first-child]:col-span-full sm:flex sm:flex-wrap sm:[&>a:first-child]:col-auto"
-          >
-            <ButtonLink href={siteConfig.whatsappUrl} className="gap-2">
+          <p className="mt-5 max-w-[36rem] text-pretty text-base leading-7 text-zinc-300 sm:text-lg">
+            Creamos páginas para mostrar lo que hacés, respaldar tu trabajo con
+            ejemplos y facilitar que tus clientes te pidan un presupuesto.
+          </p>
+          <div data-hero-cta className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <ButtonLink href={siteConfig.whatsappUrl} className="min-h-12 gap-2" aria-label="Pedir presupuesto por WhatsApp">
               <FaWhatsapp className="size-4" aria-hidden="true" />
-              WhatsApp
+              Pedir presupuesto
             </ButtonLink>
-            <Link
-              href="/servicios"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-neon-cyan/35 bg-white/[0.06] px-5 py-3 text-sm font-bold text-white transition hover:border-neon-mint/60 hover:bg-white/[0.1]"
-            >
+            <Link href="/servicios" className={secondaryLink}>
               Ver planes web
             </Link>
+          </div>
+          <p className="mt-5 max-w-xl text-sm leading-6 text-zinc-400">
+            Plan inicial desde USD 150. Si necesitás conectar herramientas o
+            automatizar tareas, conocé nuestro{" "}
             <Link
               href="/desarrollo-web-uruguay"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 px-5 py-3 text-sm font-bold text-zinc-200 transition hover:border-neon-mint/40 hover:text-white"
+              className="rounded-sm text-zinc-200 underline decoration-white/30 underline-offset-4 hover:text-neon-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint"
             >
-              Desarrollo web
+              desarrollo web a medida
+            </Link>
+            .
+          </p>
+        </div>
+
+        <div className="min-w-0 rounded-3xl border border-white/10 bg-ink-900 p-3 shadow-[0_24px_80px_-48px_rgba(20,184,166,0.45)] sm:p-4">
+          <div className="flex items-center justify-between gap-3 px-2 pb-3 pt-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-neon-mint">
+              Proyecto en producción
+            </p>
+            <span aria-hidden="true" className="size-2 rounded-full bg-neon-mint" />
+          </div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-ink-950 sm:aspect-[16/11]">
+            <Image
+              src="/images/projects/casa-protegida-inicio.webp"
+              alt="Vista de la página de inicio de Casa Protegida"
+              fill
+              sizes="(min-width: 1280px) 500px, (min-width: 1024px) 44vw, 92vw"
+              className="object-cover object-top"
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 px-2 pt-3">
+            <p className="font-heading text-lg font-semibold text-white">Casa Protegida</p>
+            <Link href="/proyectos/casa-protegida" className={secondaryLink}>
+              Ver caso <span className="sr-only">de Casa Protegida</span>
+              <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
-        </div>
-        <div className="flex min-w-0 justify-center">
-          <Image
-            src="/images/bpr-hero.webp"
-            alt="BPR Soluciones"
-            width={960}
-            height={388}
-            sizes="(max-width: 511px) calc(100vw - 32px), (max-width: 1023px) 480px, (max-width: 1151px) 44vw, 480px"
-            className="hero-logo-glow h-auto w-full max-w-[30rem] object-contain"
-            preload
-          />
+          <div className="border-t border-white/10 px-2">
+            <Link href="/proyectos/polarizados-del-este" className={secondaryLink}>
+              Ver también: Polarizados del Este
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
