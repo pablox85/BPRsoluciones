@@ -161,17 +161,24 @@ test("Service offers match the visible plans and their actual anchors", () => {
   }
 });
 
-test("hero reserves the real image aspect ratio and supplies responsive sizes", async () => {
-  const { width, height } = await sharp(
-    "public/images/bpr-hero.webp",
-  ).metadata();
+test("hero reserves a stable image box and preloads its responsive case photo", () => {
   const html = readFileSync(root + "index.html", "utf8");
-  const image = html.match(/<img[^>]+hero-logo-glow[^>]*>/)[0];
-  assert(image.includes(`width="${width}"`));
-  assert(image.includes(`height="${height}"`));
-  assert(image.includes('sizes="'));
+  const heroImage = html.match(
+    /<div[^>]*\bdata-hero-project-image(?:="[^"]*")?[^>]*>(<img[^>]*>)<\/div>/,
+  );
+  assert(heroImage, "the rendered hero should contain its case image");
+  const [box, image] = heroImage;
+  assert(box.includes("relative"));
+  assert(box.includes("aspect-[4/3]"));
+  assert(box.includes("sm:aspect-[16/11]"));
+  assert(image.includes("casa-protegida-inicio.webp"));
+  assert(image.includes('sizes="(min-width: 1280px) 500px, (min-width: 1024px) 44vw, 92vw"'));
   assert(!image.includes('loading="lazy"'));
-  assert(html.includes('rel="preload" as="image"'));
+  const preloads = html.match(/<link[^>]*\brel="preload"[^>]*>/g) ?? [];
+  assert(
+    preloads.some((link) => link.includes('as="image"') && link.includes("casa-protegida-inicio.webp")),
+    "the case image, not another page image, must be preloaded",
+  );
 });
 
 test("sitemap and robots use canonical origin, contain only public pages", () => {
