@@ -3,23 +3,23 @@ import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { CTASection } from "@/components/sections/CTASection";
 import { ProjectCards } from "@/components/ui/ProjectCards";
-import { Section, SectionHeader } from "@/components/ui/Section";
+import { Section } from "@/components/ui/Section";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Nuestros proyectos",
+  title: "Proyectos de diseño web y soluciones digitales",
   path: "/proyectos",
   description:
-    "Conocé algunos de los proyectos web y soluciones digitales que desarrollamos para empresas y emprendimientos.",
+    "Explorá los casos de Casa Protegida y Polarizados del Este, y conocé qué podemos hacer en diseño web, automatización y software a medida.",
 });
 
 const projects = [
   {
     category: "Desarrollo web - proyectos",
-    title: "Sitios que convierten visitas en consultas",
+    title: "Sitios pensados para recibir consultas",
     description:
       "Diseñamos páginas claras, rápidas y preparadas para que cada visita encuentre el próximo paso.",
-    backTitle: "Webs pensadas para maximizar las ventas.",
+    backTitle: "Webs con un camino claro al contacto.",
     highlightBackDescription: true,
     backDescriptionNoWrapDesktop: true,
     backDescription: "Empresas que contrataron nuestros servicios.",
@@ -88,15 +88,34 @@ export default function ProjectsPage() {
         ]}
       />
       <Section className="pb-8 pt-16 sm:pt-24 lg:pb-12 lg:pt-32">
-        <SectionHeader
-          eyebrow="Nuestros proyectos"
-          title="Ideas digitales que se convierten en resultados."
-          text="Cada proyecto parte de una necesidad concreta: mejorar la presencia online, ganar tiempo o hacer crecer el negocio."
-          heading="h1"
-        />
+        <header className="grid gap-8 border-b border-white/10 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-end">
+          <div>
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-neon-mint">
+              Portafolio de BPR
+            </p>
+            <h1 className="max-w-3xl font-heading text-4xl font-semibold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
+              Proyectos web para negocios reales
+            </h1>
+          </div>
+          <div>
+            <p className="max-w-prose text-base leading-7 text-zinc-300">
+              Mirá cómo resolvimos dos necesidades concretas en Casa Protegida y Polarizados del Este. También podés explorar nuestras soluciones de automatización y desarrollo a medida.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold">
+              <Link href="#proyectos" className="rounded-sm text-neon-mint underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint">
+                Ver trabajos y soluciones
+              </Link>
+              <Link href="/contacto" className="rounded-sm text-zinc-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint">
+                Pedir presupuesto
+              </Link>
+            </div>
+          </div>
+        </header>
       </Section>
       <Section className="pt-8 lg:pt-12">
-        <ProjectCards projects={projects} />
+        <div id="proyectos" className="scroll-mt-24">
+          <ProjectCards projects={projects} />
+        </div>
         <div className="mt-10">
           <Link
             href="/contacto"
