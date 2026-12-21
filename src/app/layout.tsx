@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { AnalyticsScripts } from "@/components/analytics/AnalyticsScripts";
@@ -25,6 +25,10 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = buildMetadata();
+
+export const viewport: Viewport = {
+  themeColor: "#080e12", // Matches --page-bg in globals.css.
+};
 
 export default function RootLayout({
   children,
