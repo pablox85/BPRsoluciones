@@ -4,10 +4,10 @@
 
 :root {
   color-scheme: dark;
-  --page-bg: #071014;
+  --page-bg: #080e12;
   --surface: rgba(16, 31, 34, 0.72);
   --surface-raised: rgba(20, 39, 42, 0.82);
-  --line: rgba(197, 244, 237, 0.12);
+  --line: rgba(197, 244, 237, 0.16);
   --muted: #9aacab;
 }
 
@@ -38,6 +38,7 @@ h5,
 h6,
 .font-heading {
   font-family: var(--font-space-grotesk), sans-serif;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -58,7 +59,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid rgba(0, 255, 198, 0.78);
+  outline: 2px solid #85f0d4;
   outline-offset: 3px;
 }
 
@@ -70,25 +71,17 @@ textarea:focus-visible {
 .site-shell {
   min-height: 100dvh;
   background:
-    linear-gradient(rgba(180, 235, 227, 0.026) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(180, 235, 227, 0.026) 1px, transparent 1px),
-    radial-gradient(
-      ellipse at 12% 0%,
-      rgba(0, 255, 198, 0.12),
-      transparent 32%
-    ),
-    radial-gradient(
-      ellipse at 88% 8%,
-      rgba(0, 217, 255, 0.09),
-      transparent 30%
-    ),
-    linear-gradient(180deg, #071014 0%, #0b171a 48%, #071014 100%);
-  background-size:
-    48px 48px,
-    48px 48px,
-    auto,
-    auto,
-    auto;
+    radial-gradient(ellipse at 72% 0%, rgba(66, 176, 156, 0.09), transparent 37rem),
+    linear-gradient(180deg, #080e12 0%, #0a1418 48%, #080e12 100%);
+}
+
+.site-shell footer {
+  background-color: #0b1418;
+}
+
+.site-shell footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
 }
 
 @keyframes projectCardFlip {
@@ -245,20 +238,8 @@ textarea:focus-visible {
 }
 
 .page-theme-home {
-  --theme-glow: rgba(0, 255, 198, 0.055);
-  --theme-wash: rgba(0, 255, 198, 0.022);
-  background:
-    radial-gradient(
-      ellipse at 82% 4%,
-      rgba(0, 255, 198, 0.075),
-      transparent 34%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(0, 255, 198, 0.045) 0%,
-      rgba(7, 16, 20, 0.01) 38%,
-      rgba(2, 8, 10, 0.3) 100%
-    );
+  --theme-glow: rgba(102, 213, 182, 0.05);
+  --theme-wash: rgba(102, 213, 182, 0.018);
 }
 
 .page-theme-services {
@@ -277,7 +258,7 @@ textarea:focus-visible {
 }
 
 ::placeholder {
-  color: #687b7d;
+  color: #9aafaf;
 }
 
 @layer components {
@@ -300,29 +281,19 @@ textarea:focus-visible {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
 
-  .navbar-frame::before {
-    content: none;
+  .navbar-frame {
+    border-color: var(--line);
+  }
+
+  .navbar-frame nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: #85f0d4;
+    text-decoration-thickness: 0.125em;
+    text-underline-offset: 0.35em;
   }
 
   .navbar-border-beam {
-    z-index: 1;
-    overflow: visible;
-  }
-
-  .navbar-border-beam rect {
-    x: 0.5px;
-    y: 0.5px;
-    width: calc(100% - 1px);
-    height: calc(100% - 1px);
-    rx: 1.35rem;
-    fill: none;
-    stroke: rgba(0, 255, 198, 1);
-    stroke-width: 1px;
-    stroke-linecap: round;
-    stroke-dasharray: 150 850;
-    filter: drop-shadow(0 0 5px rgba(0, 255, 198, 0.9))
-      drop-shadow(0 0 10px rgba(0, 217, 255, 0.45));
-    animation: navbarBorderShimmer 4s linear infinite;
+    display: none;
   }
 
   .eyebrow {
@@ -354,11 +325,10 @@ html:not(.motion-ready) .site-shell *::after {
   opacity: 1;
   transform: none;
   filter: none;
-  will-change: opacity, transform, filter;
 }
 
 .reveal-up.is-visible {
-  animation: revealUp 0.68s ease-out both;
+  animation: revealUp 0.42s ease-out both;
   animation-delay: var(--stagger-delay, 0ms);
 }
 
@@ -367,11 +337,10 @@ html:not(.motion-ready) .site-shell *::after {
   transform: none;
   filter: none;
   transform-origin: top center;
-  will-change: opacity, transform, filter;
 }
 
 .stagger-card.is-visible {
-  animation: dropdownCascade 0.76s cubic-bezier(0.18, 0.88, 0.22, 1) both;
+  animation: dropdownCascade 0.48s cubic-bezier(0.18, 0.88, 0.22, 1) both;
   animation-delay: var(--stagger-delay, 0ms);
 }
 
@@ -492,8 +461,7 @@ html:not(.motion-ready) .site-shell *::after {
 @keyframes revealUp {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.985);
-    filter: blur(6px);
+    transform: translateY(9px);
   }
 
   to {
@@ -504,22 +472,14 @@ html:not(.motion-ready) .site-shell *::after {
 }
 
 @keyframes dropdownCascade {
-  0% {
+  from {
     opacity: 0;
-    transform: translateY(-22px) rotateX(-18deg) scale(0.97);
-    filter: blur(8px);
+    transform: translateY(10px);
   }
 
-  62% {
+  to {
     opacity: 1;
-    transform: translateY(3px) rotateX(2deg) scale(1.006);
-    filter: blur(0);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) rotateX(0) scale(1);
-    filter: blur(0);
+    transform: translateY(0);
   }
 }
 
@@ -553,16 +513,6 @@ html:not(.motion-ready) .site-shell *::after {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes navbarBorderShimmer {
-  0% {
-    stroke-dashoffset: 1000;
-  }
-
-  100% {
-    stroke-dashoffset: 0;
   }
 }
 
