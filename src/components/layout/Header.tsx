@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { navLinks } from "@/config/site";
 import { Logo } from "@/components/ui/Logo";
 
@@ -10,11 +10,16 @@ export function Header() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuDialogRef = useRef<HTMLDialogElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
-  const mobileSecondaryLinks = navLinks.filter((link) =>
-    ["/servicios", "/contacto"].includes(link.href),
+  const currentSection = navLinks.find(
+    ({ href }) =>
+      pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)),
   );
+  const currentSectionLabel =
+    currentSection?.href === "/proyectos"
+      ? "Proyectos"
+      : (currentSection?.label ?? "Secciones");
 
   useLayoutEffect(() => {
     if (window.location.hash) return;
@@ -56,10 +61,11 @@ export function Header() {
     };
   }, [isMenuOpen]);
 
-  function openMenu() {
+  function openMenu(event: MouseEvent<HTMLButtonElement>) {
     const dialog = menuDialogRef.current;
     if (!dialog || dialog.open) return;
 
+    menuTriggerRef.current = event.currentTarget;
     dialog.showModal();
     setIsMenuOpen(true);
     const activeLink = dialog.querySelector<HTMLAnchorElement>(
@@ -82,7 +88,6 @@ export function Header() {
         </div>
         <button
           type="button"
-          ref={menuButtonRef}
           aria-controls="mobile-navigation-dialog"
           aria-haspopup="dialog"
           aria-expanded={isMenuOpen}
@@ -101,25 +106,35 @@ export function Header() {
           className="mobile-secondary-nav basis-full pb-2 pt-2 lg:hidden"
         >
           <div className="grid grid-cols-2 gap-2">
-            {mobileSecondaryLinks.map((link) => {
-              const isActive =
-                pathname === link.href || pathname.startsWith(`${link.href}/`);
-
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`flex min-h-9 items-center justify-center rounded-xl border px-3 text-xs font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 ${
-                    isActive
-                      ? "border-neon-mint/35 bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(114,231,206,0.22)] hover:-translate-y-0.5 hover:bg-white/[0.12]"
-                      : "border-white/10 bg-white/[0.03] text-zinc-400 hover:-translate-y-0.5 hover:border-neon-cyan/35 hover:bg-white/[0.06] hover:text-white"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
+            <button
+              type="button"
+              aria-controls="mobile-navigation-dialog"
+              aria-haspopup="dialog"
+              aria-expanded={isMenuOpen}
+              aria-label={
+                currentSection
+                  ? `Sección actual: ${currentSectionLabel}. Abrir menú`
+                  : "Abrir menú de secciones"
+              }
+              onClick={openMenu}
+              className={`flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-center text-xs font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 motion-reduce:transition-none ${
+                currentSection
+                  ? "border-neon-mint/55 bg-neon-mint/15 text-neon-mint hover:bg-neon-mint/20"
+                  : "border-white/15 bg-white/[0.04] text-zinc-200 hover:bg-white/[0.08]"
+              }`}
+            >
+              <span className="min-w-0 break-words">{currentSectionLabel}</span>
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-3 shrink-0">
+                <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <Link
+              href="/contacto"
+              aria-current={currentSection?.href === "/contacto" ? "page" : undefined}
+              className="flex min-h-9 min-w-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5 text-center text-xs font-semibold leading-tight text-zinc-300 transition-colors hover:border-neon-cyan/35 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 motion-reduce:transition-none"
+            >
+              Contacto
+            </Link>
           </div>
         </nav>
         <nav
@@ -161,8 +176,8 @@ export function Header() {
         className="fixed inset-x-0 top-3 mx-auto mb-0 mt-0 box-border max-h-[calc(100dvh_-_1.5rem)] w-[calc(100dvw_-_1.5rem)] min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/15 bg-ink-950 p-3 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm lg:hidden"
         onClose={() => {
           setIsMenuOpen(false);
-          if (menuButtonRef.current?.getClientRects().length) {
-            menuButtonRef.current.focus({ preventScroll: true });
+          if (menuTriggerRef.current?.getClientRects().length) {
+            menuTriggerRef.current.focus({ preventScroll: true });
           }
         }}
         onClick={(event) => {
