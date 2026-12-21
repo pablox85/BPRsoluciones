@@ -16,13 +16,20 @@ function track(event: "seo_diagnostic_started" | "seo_diagnostic_result" | "seo_
   }
 }
 
-function ResultCheck({ label, status, detail, value }: {
-  label: string; status: string; detail: string; value?: string | null;
+function ResultCheck({ label, score, status, detail, value }: {
+  label: string; score: number; status: string; detail: string; value?: string | null;
 }) {
   return (
     <li className="min-w-0 rounded-xl border border-white/10 bg-white/[0.035] p-3 sm:p-4">
-      <p className="text-xs font-bold text-neon-mint">{status}</p>
-      <h4 className="mt-1 font-semibold text-white">{label}</h4>
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h4 className="font-semibold text-white">{label}</h4>
+          <p className="mt-1 text-xs font-bold text-zinc-300">{status}</p>
+        </div>
+        <p aria-label={`${score} de 10`} className={`shrink-0 rounded-lg px-2 py-1 text-sm font-bold tabular-nums ${score >= 8 ? "bg-neon-mint/15 text-neon-mint" : "bg-amber-200/10 text-amber-100"}`}>
+          {score}/10
+        </p>
+      </div>
       {value && <p className="mt-2 text-sm text-zinc-200 [overflow-wrap:anywhere]" data-clarity-mask="true">{value}</p>}
       <p className="mt-2 text-sm text-zinc-300">{detail}</p>
     </li>
@@ -77,7 +84,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
       business.trim() ? `Negocio: ${business.trim()}` : "",
       goal.trim() ? `Quiero mejorar: ${goal.trim()}` : "",
       noSite ? "Todavía no tengo web propia." : result ? `Sitio revisado: ${result.host}` : "",
-      result && assessment ? `Nota preliminar: ${assessment.score}/10. ${result.noindex ? "se detectó noindex" : "sin noindex detectado"}; título ${result.title ? "presente" : "faltante"}; descripción ${result.description ? "presente" : "faltante"}.` : "",
+      result && assessment ? `Nota preliminar: ${assessment.score}/10. Señal de indexación: ${assessment.indexation.score}/10; título: ${assessment.title.score}/10; descripción: ${assessment.description.score}/10.` : "",
     ].filter(Boolean).join("\n"));
     track("seo_diagnostic_review_clicked", noSite ? "without_site" : "with_site");
     window.open(next.href, "_blank", "noopener,noreferrer");
@@ -130,16 +137,13 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
               <p className="text-3xl font-bold tabular-nums text-neon-mint">{assessment.score}<span className="text-xl">/10</span></p>
               <div className="min-w-0 flex-1 basis-44">
                 <p className="text-sm font-semibold text-white">Puntuación SEO inicial</p>
-                <p className="mt-1 text-xs text-zinc-300">Tope de este chequeo: 8/10. No mide rendimiento ni profundidad del contenido.</p>
+                <p className="mt-1 text-xs text-zinc-300">Tope de la nota general: 8/10. Cada chequeo tiene su propia nota; la general no es un promedio.</p>
               </div>
             </div>
             <ul className="mt-3 grid min-w-0 gap-2 lg:grid-cols-3">
-              <ResultCheck label="Señal de indexación" status={result.noindex ? "Revisar" : "Sin bloqueo detectado"}
-                detail={result.noindex ? "La página indica noindex para Google o para los buscadores en general." : "No vimos una indicación noindex en el HTML ni en la respuesta de la página."} />
-              <ResultCheck label="Título SEO" status={assessment.title.status} value={result.title}
-                detail={assessment.title.detail} />
-              <ResultCheck label="Descripción SEO" status={assessment.description.status} value={result.description}
-                detail={assessment.description.detail} />
+              <ResultCheck label="Señal de indexación" {...assessment.indexation} />
+              <ResultCheck label="Título SEO" {...assessment.title} value={result.title} />
+              <ResultCheck label="Descripción SEO" {...assessment.description} value={result.description} />
             </ul>
             {assessment.priority
               ? <p className="mt-3 text-sm text-zinc-200"><strong>Qué corregir primero:</strong> {assessment.priority}</p>

@@ -36,3 +36,13 @@ test("noindex has priority, caps the score at 4 and never reports below 1", () =
   assert.match(result.priority, /noindex/);
   assert.equal(scoreSeo({ ...healthy, noindex: true, title: null, description: null }).score, 1);
 });
+
+test("each area earns its own score, separate from the global grade", () => {
+  const grades = (values) => {
+    const { indexation, title, description } = scoreSeo(values);
+    return [indexation.score, title.score, description.score];
+  };
+  assert.deepEqual(grades(healthy), [10, 10, 10]);
+  assert.deepEqual(grades({ ...healthy, noindex: true, title: "Inicio | BPR", description: "Hola." }), [1, 4, 6]);
+  assert.deepEqual(grades({ ...healthy, title: null, description: null }), [10, 1, 1]);
+});

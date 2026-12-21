@@ -13,13 +13,22 @@ export function scoreSeo({ title, description, noindex }: SeoDiagnosis) {
   const measured = (noindex ? 0 : 3) + titlePoints + descriptionPoints;
   return {
     score: Math.max(1, Math.min(noindex ? 4 : 8, measured)),
+    indexation: {
+      score: noindex ? 1 : 10,
+      status: noindex ? "Revisar" : "Sin noindex detectado",
+      detail: noindex
+        ? "La página tiene una señal noindex. Si querés que aparezca en Google, revisá por qué está configurada."
+        : "No vimos noindex en el HTML ni en la respuesta. Esto no confirma que la página esté indexada.",
+    },
     title: {
+      score: !titleText ? 1 : titleWeak ? 4 : 10,
       status: !titleText ? "Falta" : titleWeak ? "Revisar" : "Encontrado",
       detail: !titleText ? "Falta el título SEO: agregá uno que explique qué ofrecés."
         : titleWeak ? "El título empieza con un texto corto o genérico. Poné primero el servicio o producto de esta página."
         : "Hay un título y no empieza con un texto genérico de los que revisamos.",
     },
     description: {
+      score: !descriptionText ? 1 : descriptionWeak ? 6 : 10,
       status: !descriptionText ? "Falta" : descriptionWeak ? "Revisar" : "Encontrada",
       detail: !descriptionText ? "Falta la descripción SEO: resumí qué ofrecés y por qué le sirve al cliente."
         : descriptionWeak ? "La descripción es muy breve. Aprovechá ese espacio para explicar qué ofrecés y a quién."
