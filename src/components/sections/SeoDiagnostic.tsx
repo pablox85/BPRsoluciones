@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import posthog from "posthog-js";
 import { ArrowUpRight, SearchCheck } from "lucide-react";
 import type { SeoDiagnosis } from "@/lib/seo/diagnostic";
+import { scoreSeo } from "@/lib/seo/diagnostic-score";
 
 const inputClass = "min-h-11 w-full min-w-0 rounded-xl border border-white/20 bg-black/25 px-3 text-base text-white";
 const buttonClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-neon-mint px-4 py-2 text-center text-sm font-bold text-ink-950 transition hover:bg-white disabled:opacity-60";
@@ -37,6 +38,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
   const [goal, setGoal] = useState("");
+  const assessment = result ? scoreSeo(result) : null;
 
   async function diagnose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,19 +77,11 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
       business.trim() ? `Negocio: ${business.trim()}` : "",
       goal.trim() ? `Quiero mejorar: ${goal.trim()}` : "",
       noSite ? "Todavía no tengo web propia." : result ? `Sitio revisado: ${result.host}` : "",
-      result ? `Resultado: ${result.noindex ? "se detectó noindex" : "sin noindex detectado"}; título ${result.title ? "presente" : "faltante"}; descripción ${result.description ? "presente" : "faltante"}.` : "",
+      result && assessment ? `Nota preliminar: ${assessment.score}/10. ${result.noindex ? "se detectó noindex" : "sin noindex detectado"}; título ${result.title ? "presente" : "faltante"}; descripción ${result.description ? "presente" : "faltante"}.` : "",
     ].filter(Boolean).join("\n"));
     track("seo_diagnostic_review_clicked", noSite ? "without_site" : "with_site");
     window.open(next.href, "_blank", "noopener,noreferrer");
   }
-
-  const priority = result?.noindex
-    ? "Si querés que esta página aparezca en búsquedas, revisá primero por qué está marcado el noindex."
-    : !result?.title
-      ? "Empezá por un título que diga qué ofrecés y en qué zona trabajás, si corresponde."
-      : !result?.description
-        ? "Escribí una descripción breve que explique qué gana el cliente y qué puede hacer después."
-        : "Leé el título y la descripción como si fueras un cliente. ¿Se entiende qué ofrecés antes de abrir la página?";
 
   return (
     <section id="diagnostico-seo" aria-labelledby="seo-diagnosis-title" data-clarity-mask="true"
@@ -129,18 +123,27 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
         {loading && <p role="status" className="mt-2 text-sm text-zinc-300">Buscando los datos de la página…</p>}
         {error && <p role="alert" className="mt-3 rounded-lg border border-amber-200/30 p-3 text-sm text-amber-100">{error}</p>}
 
-        {result && (
+        {result && assessment && (
           <div className="mt-5 min-w-0" aria-live="polite">
             <h3 className="text-lg font-semibold text-white [overflow-wrap:anywhere]">Resultado para {result.host}</h3>
+            <div className="mt-3 flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-neon-mint/30 bg-black/20 p-3 sm:p-4">
+              <p className="text-3xl font-bold tabular-nums text-neon-mint">{assessment.score}<span className="text-xl">/10</span></p>
+              <div className="min-w-0 flex-1 basis-44">
+                <p className="text-sm font-semibold text-white">Puntuación SEO inicial</p>
+                <p className="mt-1 text-xs text-zinc-300">Tope de este chequeo: 8/10. No mide rendimiento ni profundidad del contenido.</p>
+              </div>
+            </div>
             <ul className="mt-3 grid min-w-0 gap-2 lg:grid-cols-3">
               <ResultCheck label="Señal de indexación" status={result.noindex ? "Revisar" : "Sin bloqueo detectado"}
                 detail={result.noindex ? "La página indica noindex para Google o para los buscadores en general." : "No vimos una indicación noindex en el HTML ni en la respuesta de la página."} />
-              <ResultCheck label="Título SEO" status={result.title ? "Encontrado" : "Falta"} value={result.title}
-                detail={result.title ? "Fijate si explica qué ofrecés, no solo el nombre del negocio." : "Agregá un título que describa la página."} />
-              <ResultCheck label="Descripción SEO" status={result.description ? "Encontrada" : "Falta"} value={result.description}
-                detail={result.description ? "Revisá si explica por qué vale la pena abrir la página." : "Sumá un resumen útil para quien te encuentra en Google."} />
+              <ResultCheck label="Título SEO" status={assessment.title.status} value={result.title}
+                detail={assessment.title.detail} />
+              <ResultCheck label="Descripción SEO" status={assessment.description.status} value={result.description}
+                detail={assessment.description.detail} />
             </ul>
-            <p className="mt-3 text-sm text-zinc-200"><strong>Qué revisaría primero:</strong> {priority}</p>
+            {assessment.priority
+              ? <p className="mt-3 text-sm text-zinc-200"><strong>Qué corregir primero:</strong> {assessment.priority}</p>
+              : <p className="mt-3 text-sm text-zinc-200">No detectamos problemas en estos tres chequeos. Eso no equivale a una auditoría completa.</p>}
             <p className="mt-1 text-xs leading-relaxed text-zinc-400">Solo revisamos el HTML inicial y la respuesta de una página. No comprobamos el rastreo, la indexación real ni la posición en Google.</p>
           </div>
         )}
