@@ -63,7 +63,7 @@ export function Header() {
     const activeLink = dialog.querySelector<HTMLAnchorElement>(
       'a[aria-current="page"]',
     );
-    (activeLink ?? mobileCloseButtonRef.current)?.focus();
+    (activeLink ?? mobileCloseButtonRef.current)?.focus({ preventScroll: true });
   }
 
   return (
@@ -156,7 +156,7 @@ export function Header() {
         ref={menuDialogRef}
         id="mobile-navigation-dialog"
         aria-labelledby="mobile-navigation-title"
-        className="fixed inset-x-3 top-3 m-0 max-h-[calc(100dvh-1.5rem)] w-auto max-w-none overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/15 bg-ink-950 p-3 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm lg:hidden"
+        className="fixed inset-x-0 top-3 mx-auto mb-0 mt-0 box-border max-h-[calc(100dvh_-_1.5rem)] w-[calc(100dvw_-_1.5rem)] min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/15 bg-ink-950 p-3 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm lg:hidden"
         onClose={() => {
           setIsMenuOpen(false);
           if (menuButtonRef.current?.getClientRects().length) {
@@ -207,7 +207,7 @@ export function Header() {
             Cerrar
           </button>
         </div>
-        <nav aria-label="Principal" className="grid gap-2 pt-3">
+        <nav aria-label="Principal" className="grid min-w-0 gap-2 pt-3">
           {navLinks.map((link) => {
             const isActive =
               pathname === link.href ||
@@ -219,7 +219,7 @@ export function Header() {
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => menuDialogRef.current?.close()}
-                className={`flex min-h-11 items-center rounded-xl border px-3 text-sm font-semibold transition-colors motion-reduce:transition-none ${
+                className={`flex min-h-11 min-w-0 items-center break-words rounded-xl border px-3 text-sm font-semibold transition-colors motion-reduce:transition-none ${
                   link.href === "/contacto"
                     ? "border-neon-mint/45 bg-neon-mint text-ink-950 hover:bg-white"
                     : isActive
