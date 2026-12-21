@@ -2,13 +2,16 @@ import { SeverityNumber } from "@opentelemetry/api-logs";
 import { after, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import {
+  ContactInputError, isSingleContactEmail, readContactPayload, validateContactRequest,
+} from "@/lib/contact/guard";
+import {
   emitContactLog,
   posthogLogProvider,
 } from "../../../../instrumentation";
 
 export const runtime = "nodejs";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 
 type MailError = Error & {
   code?: string;
@@ -44,8 +47,6 @@ function classifyMailError(error: MailError) {
   if (error.code === "EAUTH" || error.responseCode === 535) {
     return {
       code: "SMTP_AUTH_FAILED",
-      message:
-        "Gmail rechazó las credenciales de envío. Revisá el usuario y la contraseña de aplicación.",
       status: 502,
     };
   }
@@ -57,8 +58,6 @@ function classifyMailError(error: MailError) {
   ) {
     return {
       code: "SMTP_CONNECTION_FAILED",
-      message:
-        "No fue posible conectar con Gmail. Probá nuevamente en unos minutos.",
       status: 504,
     };
   }
@@ -66,7 +65,6 @@ function classifyMailError(error: MailError) {
   if (error.code === "EDNS") {
     return {
       code: "SMTP_DNS_FAILED",
-      message: "No fue posible localizar el servidor de correo configurado.",
       status: 502,
     };
   }
@@ -74,15 +72,12 @@ function classifyMailError(error: MailError) {
   if (error.code === "EENVELOPE") {
     return {
       code: "SMTP_RECIPIENT_REJECTED",
-      message: "Gmail rechazó la dirección destinataria configurada.",
       status: 502,
     };
   }
 
   return {
     code: "EMAIL_SEND_FAILED",
-    message:
-      "No pudimos enviar tu consulta. Probá nuevamente o escribinos por WhatsApp.",
     status: 500,
   };
 }
@@ -91,14 +86,11 @@ export async function POST(request: Request) {
   const requestId = crypto.randomUUID().slice(0, 8);
 
   try {
-    const payload: unknown = await request.json();
-    const body =
-      payload && typeof payload === "object"
-        ? (payload as Record<string, unknown>)
-        : {};
-    const name = readText(body.name, 120);
+    validateContactRequest(request);
+    const body = await readContactPayload(request);
+    const name = readText(body.name, 120).replace(/\s+/g, " ");
     const company = readText(body.company, 160);
-    const email = readText(body.email, 254);
+    const email = typeof body.email === "string" ? body.email.trim() : "";
     const phone = readText(body.phone, 50);
     const service = readText(body.service, 120);
     const message = readText(body.message, 4_000);
@@ -113,7 +105,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!name || !emailPattern.test(email) || !message) {
+    if (!name || !isSingleContactEmail(email) || !message) {
       return apiError(
         "Completá tu nombre, un email válido y el mensaje.",
         "FORM_VALIDATION_FAILED",
@@ -130,7 +122,7 @@ export async function POST(request: Request) {
     const pass = process.env.SMTP_PASS?.replace(/\s+/g, "");
     const to = process.env.CONTACT_TO_EMAIL?.trim();
 
-    if (!host || !user || !pass || !to || !Number.isFinite(port)) {
+    if (!host || !user || !pass || !to || !Number.isInteger(port) || port < 1 || port > 65535) {
       logContactOutcome(
         "Contact email configuration is incomplete",
         SeverityNumber.ERROR,
@@ -158,6 +150,9 @@ export async function POST(request: Request) {
       host,
       port,
       secure: port === 465,
+      requireTLS: port !== 465,
+      disableFileAccess: true,
+      disableUrlAccess: true,
       auth: { user, pass },
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
@@ -167,7 +162,7 @@ export async function POST(request: Request) {
     await transporter.sendMail({
       from: `BPR Soluciones <${user}>`,
       to,
-      replyTo: email,
+      replyTo: { name: "", address: email },
       subject: `Nueva consulta web — ${name}`,
       text: [
         "Nueva consulta desde bprsoluciones.",
@@ -190,11 +185,13 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, requestId });
   } catch (error) {
-    if (error instanceof SyntaxError) {
+    if (error instanceof ContactInputError) {
       return apiError(
-        "La solicitud enviada no es válida.",
-        "FORM_INVALID_JSON",
-        400,
+        error.status === 413
+          ? "La consulta supera el tamaño permitido."
+          : "La solicitud enviada no es válida.",
+        "FORM_INVALID_REQUEST",
+        error.status,
         requestId,
       );
     }
@@ -215,8 +212,8 @@ export async function POST(request: Request) {
     });
 
     return apiError(
-      diagnostic.message,
-      diagnostic.code,
+      "No pudimos enviar tu consulta. Probá nuevamente o escribinos por WhatsApp.",
+      "EMAIL_SEND_FAILED",
       diagnostic.status,
       requestId,
     );
