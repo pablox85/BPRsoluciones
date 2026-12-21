@@ -9,7 +9,9 @@ import { Logo } from "@/components/ui/Logo";
 export function Header() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
+  const menuDialogRef = useRef<HTMLDialogElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
   const mobileSecondaryLinks = navLinks.filter((link) =>
     ["/servicios", "/contacto"].includes(link.href),
   );
@@ -32,29 +34,40 @@ export function Header() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!isMenuOpen) return;
-
-    const closeOnOutsidePointer = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !headerRef.current?.contains(event.target)
-      ) {
-        setIsMenuOpen(false);
-      }
+    const desktopLayout = window.matchMedia("(min-width: 768px)");
+    const closeAtDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) menuDialogRef.current?.close();
     };
 
-    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    desktopLayout.addEventListener("change", closeAtDesktop);
+    return () => desktopLayout.removeEventListener("change", closeAtDesktop);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.body.style.overflow = previousOverflow;
     };
   }, [isMenuOpen]);
 
+  function openMenu() {
+    const dialog = menuDialogRef.current;
+    if (!dialog || dialog.open) return;
+
+    dialog.showModal();
+    setIsMenuOpen(true);
+    const activeLink = dialog.querySelector<HTMLAnchorElement>(
+      'a[aria-current="page"]',
+    );
+    (activeLink ?? mobileCloseButtonRef.current)?.focus();
+  }
+
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-50 px-3 pt-3 sm:px-5 lg:px-8"
-    >
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 lg:px-8">
       <div className="navbar-frame relative mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center justify-between gap-3 rounded-[1.35rem] border border-white/[0.1] bg-ink-950/80 px-3 shadow-[0_16px_45px_rgba(1,13,15,0.3),inset_0_1px_0_rgba(223,255,250,0.05)] backdrop-blur-2xl sm:px-5">
         <svg
           aria-hidden="true"
@@ -67,29 +80,18 @@ export function Header() {
         </div>
         <button
           type="button"
-          aria-controls="main-navigation"
+          ref={menuButtonRef}
+          aria-controls="mobile-navigation-dialog"
+          aria-haspopup="dialog"
           aria-expanded={isMenuOpen}
-          aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-label="Abrir menú"
           className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/10 text-zinc-200 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 md:hidden"
-          onClick={() => setIsMenuOpen((open) => !open)}
+          onClick={openMenu}
         >
-          <span aria-hidden="true" className="relative block size-5 text-[0px]">
-            <span
-              className={`absolute left-0 top-1/2 h-0.5 w-5 -translate-y-[7px] rounded-full bg-current transition-[transform,opacity] duration-300 ease-out ${
-                isMenuOpen ? "!translate-y-0 rotate-45" : ""
-              }`}
-            />
-            <span
-              className={`absolute left-0 top-1/2 h-0.5 w-5 -translate-y-1/2 rounded-full bg-current transition-[transform,opacity] duration-200 ease-out ${
-                isMenuOpen ? "scale-x-0 opacity-0" : ""
-              }`}
-            />
-            <span
-              className={`absolute left-0 top-1/2 h-0.5 w-5 translate-y-[6px] rounded-full bg-current transition-[transform,opacity] duration-300 ease-out ${
-                isMenuOpen ? "!translate-y-0 -rotate-45" : ""
-              }`}
-            />
-            {isMenuOpen ? "×" : "☰"}
+          <span aria-hidden="true" className="grid w-5 gap-1">
+            <span className="h-0.5 rounded-full bg-current" />
+            <span className="h-0.5 rounded-full bg-current" />
+            <span className="h-0.5 rounded-full bg-current" />
           </span>
         </button>
         <nav
@@ -121,11 +123,7 @@ export function Header() {
         <nav
           id="main-navigation"
           aria-label="Principal"
-          className={`absolute left-0 right-0 top-full z-50 mt-2 flex max-h-[calc(100dvh-7rem)] origin-top flex-col gap-2 overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/[0.1] bg-ink-950/95 p-2 shadow-[0_16px_45px_rgba(1,13,15,0.35)] backdrop-blur-2xl transition-[opacity,transform,visibility] duration-300 ease-out will-change-[opacity,transform] md:static md:order-none md:mt-0 md:w-auto md:flex-row md:gap-1 md:max-h-none md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none md:transition-none ${
-            isMenuOpen
-              ? "pointer-events-auto translate-y-0 opacity-100"
-              : "pointer-events-none invisible scale-y-[0.96] -translate-y-1 opacity-0 md:pointer-events-auto md:visible md:scale-y-100 md:translate-y-0 md:opacity-100"
-          }`}
+          className="hidden items-center gap-1 md:flex"
         >
           {navLinks.map((link) =>
             (() => {
@@ -133,17 +131,13 @@ export function Header() {
                 pathname === link.href ||
                 (link.href !== "/" && pathname.startsWith(`${link.href}/`));
               const isContact = link.href === "/contacto";
-              const isMobileSecondary = mobileSecondaryLinks.some(
-                (secondaryLink) => secondaryLink.href === link.href,
-              );
 
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
-                  onClick={() => setIsMenuOpen(false)}
-                  className={`${isMobileSecondary ? "hidden md:flex" : "flex"} relative min-h-10 items-center justify-center whitespace-nowrap rounded-xl px-2 text-center text-[0.7rem] font-semibold transition duration-200 hover:-translate-y-1 hover:border-neon-cyan/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 md:px-3 md:text-sm ${
+                  className={`flex relative min-h-10 items-center justify-center whitespace-nowrap rounded-xl px-2 text-center text-[0.7rem] font-semibold transition duration-200 hover:-translate-y-1 hover:border-neon-cyan/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 md:px-3 md:text-sm ${
                     isContact
                       ? "border border-neon-mint/45 bg-neon-mint px-3 text-ink-950 shadow-[0_0_24px_rgba(0,255,198,0.16),inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-white md:px-4"
                       : isActive
@@ -158,6 +152,87 @@ export function Header() {
           )}
         </nav>
       </div>
+      <dialog
+        ref={menuDialogRef}
+        id="mobile-navigation-dialog"
+        aria-labelledby="mobile-navigation-title"
+        className="fixed inset-x-3 top-3 m-0 max-h-[calc(100dvh-1.5rem)] w-auto max-w-none overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/15 bg-ink-950 p-3 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm md:hidden"
+        onClose={() => {
+          setIsMenuOpen(false);
+          if (menuButtonRef.current?.getClientRects().length) {
+            menuButtonRef.current.focus();
+          }
+        }}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const { left, right, top, bottom } =
+            event.currentTarget.getBoundingClientRect();
+          if (
+            event.clientX < left ||
+            event.clientX > right ||
+            event.clientY < top ||
+            event.clientY > bottom
+          ) {
+            event.currentTarget.close();
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const focusable = Array.from(
+            event.currentTarget.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), a[href]',
+            ),
+          );
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+          <h2 id="mobile-navigation-title" className="px-2 text-lg font-semibold">
+            Menú
+          </h2>
+          <button
+            ref={mobileCloseButtonRef}
+            type="button"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/15 px-3 text-sm font-semibold transition-colors hover:bg-white/10 motion-reduce:transition-none"
+            onClick={() => menuDialogRef.current?.close()}
+          >
+            Cerrar
+          </button>
+        </div>
+        <nav aria-label="Principal" className="grid gap-2 pt-3">
+          {navLinks.map((link) => {
+            const isActive =
+              pathname === link.href ||
+              (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => menuDialogRef.current?.close()}
+                className={`flex min-h-11 items-center rounded-xl border px-3 text-sm font-semibold transition-colors motion-reduce:transition-none ${
+                  link.href === "/contacto"
+                    ? "border-neon-mint/45 bg-neon-mint text-ink-950 hover:bg-white"
+                    : isActive
+                      ? "border-neon-mint/35 bg-white/[0.08] text-white"
+                      : "border-transparent text-zinc-200 hover:bg-white/[0.06] hover:text-white"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </dialog>
     </header>
   );
 }
