@@ -11,7 +11,7 @@ export const metadata: Metadata = buildMetadata({
   title: "Diseño web en Uruguay para empresas",
   path: "/diseno-web-uruguay",
   description:
-    "Diseñamos páginas web para empresas en Uruguay: servicios claros, navegación desde el celular y contacto por WhatsApp o formulario. Mirá un caso real y los planes.",
+    "Diseñamos páginas web para empresas en Uruguay: servicios claros, navegación desde el celular y contacto por WhatsApp o formulario. Mirá dos casos reales y compará los planes.",
 });
 
 const principles = [
@@ -26,6 +26,23 @@ const principles = [
   {
     title: "Contacto a mano",
     text: "Ubicamos WhatsApp o el formulario donde el visitante ya tiene la información necesaria para consultar.",
+  },
+];
+
+const projects = [
+  {
+    name: "Casa Protegida",
+    label: "Redes de protección",
+    title: "Trabajos visibles y consultas desde el celular",
+    text: "Organizamos los servicios y las fotos de instalaciones para que el visitante vea ejemplos y pueda consultar por WhatsApp.",
+    href: "/proyectos/casa-protegida",
+  },
+  {
+    name: "Polarizados del Este",
+    label: "Polarizados, detailing y cartelería",
+    title: "Servicios por rubro y galería de trabajos",
+    text: "Ordenamos una oferta que va más allá del auto y conectamos las páginas de servicio con una galería de ejemplos antes de pedir asesoramiento.",
+    href: "/proyectos/polarizados-del-este",
   },
 ];
 
@@ -65,35 +82,50 @@ export default function DisenoWebUruguayPage() {
         </div>
       </Section>
       <Section className="pt-0">
-        <div className="scroll-reveal reveal-up max-w-3xl rounded-3xl border border-neon-cyan/20 bg-ink-900/70 p-6 sm:p-10">
-          <h2 className="font-heading text-2xl font-semibold text-white sm:text-3xl">
-            Casa Protegida: una web para mostrar trabajos y recibir consultas
-          </h2>
-          <p className="mt-4 text-base leading-7 text-zinc-300">
-            Casa Protegida instala redes de protección. Organizamos sus
-            servicios y fotos para que el visitante pueda ver ejemplos de
-            instalación y consultar por WhatsApp desde el celular.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold">
-            <Link
-              href="/proyectos/casa-protegida"
-              className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 hover:text-white"
+        <SectionHeader
+          eyebrow="Proyectos de BPR"
+          title="Dos ejemplos de diseño web para empresas"
+          text="Mirá cómo organizamos la información, los trabajos y el contacto para negocios con necesidades distintas."
+          heading="h2"
+        />
+        <div className="grid gap-5 md:grid-cols-2">
+          {projects.map((project) => (
+            <article
+              key={project.name}
+              className={`${cardSurfaceClass} flex h-full flex-col border-neon-cyan/20 p-6 transition-colors hover:border-neon-cyan/40 sm:p-8`}
             >
-              Ver el caso de Casa Protegida
-            </Link>
-            <Link
-              href="/servicios"
-              className="text-neon-mint underline underline-offset-4 hover:text-white"
-            >
-              Ver planes y precios
-            </Link>
-            <Link
-              href="/desarrollo-web-uruguay"
-              className="text-neon-cyan underline underline-offset-4 hover:text-white"
-            >
-              Ver integraciones y desarrollo a medida
-            </Link>
-          </div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-neon-mint">
+                {project.label}
+              </p>
+              <h3 className="mt-3 font-heading text-2xl font-semibold text-white">
+                {project.name}
+              </h3>
+              <p className="mt-2 font-semibold text-zinc-100">{project.title}</p>
+              <p className="mt-2 text-sm leading-7 text-zinc-300">{project.text}</p>
+              <div className="mt-auto pt-4">
+                <Link
+                  href={project.href}
+                  className="inline-flex min-h-11 items-center font-semibold text-neon-cyan underline underline-offset-4 hover:text-white focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-cyan"
+                >
+                  Ver el caso de {project.name}
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+          <Link
+            href="/servicios"
+            className="inline-flex min-h-11 items-center text-neon-mint underline underline-offset-4 hover:text-white"
+          >
+            Ver planes y precios
+          </Link>
+          <Link
+            href="/desarrollo-web-uruguay"
+            className="inline-flex min-h-11 items-center text-neon-cyan underline underline-offset-4 hover:text-white"
+          >
+            Ver integraciones y desarrollo a medida
+          </Link>
         </div>
       </Section>
       <CTASection />
