@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const projects = [
   {
@@ -27,7 +27,26 @@ export function HeroProjectCarousel() {
   const viewport = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
-  function goTo(index: number) {
+  const [playing, setPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setReducedMotion(preference.matches);
+    const updateVisibility = () => setVisible(document.visibilityState === "visible");
+    updatePreference();
+    updateVisibility();
+    preference.addEventListener("change", updatePreference);
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => {
+      preference.removeEventListener("change", updatePreference);
+      document.removeEventListener("visibilitychange", updateVisibility);
+    };
+  }, []);
+
+  const goTo = useCallback((index: number) => {
     const element = viewport.current;
     if (!element || index < 0 || index >= projects.length) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,12 +54,34 @@ export function HeroProjectCarousel() {
       left: index * element.clientWidth,
       behavior: reduce ? "instant" : "smooth",
     });
+  }, []);
+
+  const rotating = playing && !hovered && !reducedMotion && visible;
+
+  useEffect(() => {
+    if (!rotating) return;
+    const timer = window.setTimeout(() => goTo((active + 1) % projects.length), 6500);
+    return () => window.clearTimeout(timer);
+  }, [active, goTo, rotating]);
+
+  function moveManually(index: number) {
+    setPlaying(false);
+    goTo(index);
   }
 
   return (
     <section
       aria-label="Proyectos en producción"
       aria-roledescription="carrusel"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setHovered(false);
+      }}
+      onFocusCapture={(event) => {
+        if (event.target.matches(":focus-visible")) setPlaying(false);
+      }}
       className="min-w-0 rounded-3xl border border-white/10 bg-ink-900 p-3 shadow-[0_24px_80px_-48px_rgba(20,184,166,0.45)] sm:p-4"
     >
       <div className="flex items-center justify-between gap-2 pb-2 pl-2">
@@ -48,10 +89,15 @@ export function HeroProjectCarousel() {
           Proyectos en producción
         </p>
         <div className="flex gap-1">
-          <button type="button" aria-label="Proyecto anterior" aria-controls="hero-projects" aria-disabled={active === 0} onClick={() => goTo(active - 1)} className={controlClass}>
+          {!reducedMotion && (
+            <button type="button" aria-label={playing ? "Pausar rotación automática" : "Reanudar rotación automática"} title={playing ? "Pausar" : "Reanudar"} aria-controls="hero-projects" onClick={() => setPlaying((value) => !value)} className={controlClass}>
+              {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
+            </button>
+          )}
+          <button type="button" aria-label="Proyecto anterior" aria-controls="hero-projects" aria-disabled={active === 0} onClick={() => moveManually(active - 1)} className={controlClass}>
             <ArrowLeft className="size-4" aria-hidden="true" />
           </button>
-          <button type="button" aria-label="Proyecto siguiente" aria-controls="hero-projects" aria-disabled={active === projects.length - 1} onClick={() => goTo(active + 1)} className={controlClass}>
+          <button type="button" aria-label="Proyecto siguiente" aria-controls="hero-projects" aria-disabled={active === projects.length - 1} onClick={() => moveManually(active + 1)} className={controlClass}>
             <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         </div>
@@ -62,11 +108,12 @@ export function HeroProjectCarousel() {
         tabIndex={0}
         aria-label="Capturas de proyectos. Usá las flechas o deslizá horizontalmente."
         role="group"
+        onPointerDown={() => setPlaying(false)}
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();
-          goTo(active + (event.key === "ArrowRight" ? 1 : -1));
+          moveManually(active + (event.key === "ArrowRight" ? 1 : -1));
         }}
         onScroll={({ currentTarget: track }) => {
           if (!track.clientWidth) return;
@@ -90,7 +137,7 @@ export function HeroProjectCarousel() {
         ))}
       </div>
       <div className="flex items-center justify-between gap-2 border-t border-white/10 px-2 pt-2 text-xs text-zinc-400">
-        <span aria-live="polite">{active + 1} de {projects.length}<span className="sr-only">: {projects[active].name}</span></span>
+        <span aria-live={rotating ? "off" : "polite"}>{active + 1} de {projects.length}<span className="sr-only">: {projects[active].name}</span></span>
         <span className="lg:hidden" aria-hidden="true">Deslizá para ver más</span>
       </div>
     </section>
