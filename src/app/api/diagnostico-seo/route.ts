@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from "next/server";
+import { diagnoseSeo, InvalidDiagnosticUrl, normalizeDiagnosticUrl } from "@/lib/seo/diagnostic";
+
+export const runtime = "nodejs";
+export const maxDuration = 12;
+
+function json(value: unknown, status = 200) {
+  return NextResponse.json(value, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+async function limitedBody(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("Body required");
+  try {
+    const decoded = new TextDecoder();
+    let total = 0;
+    let text = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 2_048) {
+        void reader.cancel();
+        throw new Error("Body too large");
+      }
+      text += decoded.decode(value, { stream: true });
+    }
+    return JSON.parse(text + decoded.decode()) as { url?: unknown } | null;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+export async function POST(request: NextRequest) {
+  // Keep the prototype off production until public rate limits are configured.
+  if (process.env.VERCEL_ENV === "production") return json({ error: "No disponible." }, 404);
+  const origin = request.headers.get("origin");
+  const originUrl = origin ? URL.parse(origin) : null;
+  const fetchSite = request.headers.get("sec-fetch-site");
+  // Next can derive its request URL from the bind address, not the browser's Host.
+  if (!originUrl || originUrl.host !== request.headers.get("host") ||
+      (fetchSite && fetchSite !== "same-origin") ||
+      !request.headers.get("content-type")?.startsWith("application/json")) {
+    return json({ error: "Solicitud no admitida." }, 403);
+  }
+  let input: string;
+  try {
+    const body = await limitedBody(request);
+    if (!body || typeof body.url !== "string") throw new Error("URL required");
+    input = body.url;
+  } catch {
+    return json({ error: "Ingresá la dirección de una página pública." }, 400);
+  }
+  try {
+    const url = normalizeDiagnosticUrl(input);
+    const result = await diagnoseSeo(url, AbortSignal.any([request.signal, AbortSignal.timeout(7_000)]));
+    return json(result);
+  } catch (error) {
+    if (error instanceof InvalidDiagnosticUrl) {
+      return json({ error: "Ingresá una dirección web pública con HTTPS. No se admiten enlaces privados." }, 400);
+    }
+    return json({ error: "No pudimos leer esa página pública. Probá con la portada de tu sitio o pedinos una revisión." }, 422);
+  }
+}

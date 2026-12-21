@@ -1,0 +1,169 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import posthog from "posthog-js";
+import { ArrowUpRight, SearchCheck } from "lucide-react";
+import type { SeoDiagnosis } from "@/lib/seo/diagnostic";
+
+const inputClass = "min-h-11 w-full min-w-0 rounded-xl border border-white/20 bg-black/25 px-3 text-base text-white";
+const buttonClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-neon-mint px-4 py-2 text-center text-sm font-bold text-ink-950 transition hover:bg-white disabled:opacity-60";
+const linkClass = "min-h-11 rounded-xl px-3 py-2 text-sm font-semibold text-zinc-200 underline underline-offset-4 hover:text-neon-mint";
+
+function track(event: "seo_diagnostic_started" | "seo_diagnostic_result" | "seo_diagnostic_review_clicked", path: "with_site" | "without_site") {
+  if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+    posthog.capture(event, { placement: "seo_diagnostic", diagnosis_path: path });
+  }
+}
+
+function ResultCheck({ label, status, detail, value }: {
+  label: string; status: string; detail: string; value?: string | null;
+}) {
+  return (
+    <li className="min-w-0 rounded-xl border border-white/10 bg-white/[0.035] p-3 sm:p-4">
+      <p className="text-xs font-bold text-neon-mint">{status}</p>
+      <h4 className="mt-1 font-semibold text-white">{label}</h4>
+      {value && <p className="mt-2 text-sm text-zinc-200 [overflow-wrap:anywhere]" data-clarity-mask="true">{value}</p>}
+      <p className="mt-2 text-sm text-zinc-300">{detail}</p>
+    </li>
+  );
+}
+
+export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
+  const [url, setUrl] = useState("");
+  const [result, setResult] = useState<SeoDiagnosis | null>(null);
+  const [noSite, setNoSite] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [name, setName] = useState("");
+  const [business, setBusiness] = useState("");
+  const [goal, setGoal] = useState("");
+
+  async function diagnose(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (loading || !url.trim()) return;
+    setLoading(true);
+    setResult(null);
+    setError("");
+    track("seo_diagnostic_started", "with_site");
+    try {
+      const response = await fetch("/api/diagnostico-seo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(typeof data.error === "string" ? data.error : "No pudimos revisar esa página.");
+        return;
+      }
+      setResult(data as SeoDiagnosis);
+      track("seo_diagnostic_result", "with_site");
+    } catch {
+      setError("No pudimos revisar la página ahora. Volvé a intentar en unos minutos.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function openReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const next = new URL(whatsappUrl);
+    next.searchParams.set("text", [
+      "Hola, hice el diagnóstico SEO de BPR y quiero una revisión.",
+      name.trim() ? `Nombre: ${name.trim()}` : "",
+      business.trim() ? `Negocio: ${business.trim()}` : "",
+      goal.trim() ? `Quiero mejorar: ${goal.trim()}` : "",
+      noSite ? "Todavía no tengo web propia." : result ? `Sitio revisado: ${result.host}` : "",
+      result ? `Resultado: ${result.noindex ? "se detectó noindex" : "sin noindex detectado"}; título ${result.title ? "presente" : "faltante"}; descripción ${result.description ? "presente" : "faltante"}.` : "",
+    ].filter(Boolean).join("\n"));
+    track("seo_diagnostic_review_clicked", noSite ? "without_site" : "with_site");
+    window.open(next.href, "_blank", "noopener,noreferrer");
+  }
+
+  const priority = result?.noindex
+    ? "Si querés que esta página aparezca en búsquedas, revisá primero por qué está marcado el noindex."
+    : !result?.title
+      ? "Empezá por un título que diga qué ofrecés y en qué zona trabajás, si corresponde."
+      : !result?.description
+        ? "Escribí una descripción breve que explique qué gana el cliente y qué puede hacer después."
+        : "Leé el título y la descripción como si fueras un cliente. ¿Se entiende qué ofrecés antes de abrir la página?";
+
+  return (
+    <section id="diagnostico-seo" aria-labelledby="seo-diagnosis-title" data-clarity-mask="true"
+      className="ph-no-capture ph-mask mx-auto my-12 w-full max-w-6xl scroll-mt-40 px-3 sm:my-16 sm:px-6">
+      <div className="min-w-0 rounded-2xl border border-neon-mint/20 bg-[#102023] p-4 sm:p-8">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neon-mint">
+          <SearchCheck aria-hidden="true" className="size-5 shrink-0" /> Diagnóstico SEO gratis
+        </div>
+        <h2 id="seo-diagnosis-title" className="mt-3 text-2xl font-bold text-white sm:text-4xl">
+          ¿Tu web está preparada para aparecer en Google?
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
+          Revisá el título, la descripción y las señales de indexación de una página pública. El resultado aparece acá, sin dejar tus datos.
+        </p>
+
+        {!noSite ? (
+          <form onSubmit={diagnose} className="mt-5 grid min-w-0 gap-2" aria-busy={loading}>
+            <label htmlFor="diagnostic-url" className="text-sm font-semibold text-white">Dirección pública de tu web</label>
+            <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <input id="diagnostic-url" type="text" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={1000}
+                value={url} readOnly={loading} onChange={(event) => setUrl(event.target.value)}
+                placeholder="ejemplo.uy" aria-describedby="diagnostic-url-help" className={inputClass} />
+              <button type="submit" disabled={loading} className={buttonClass}>{loading ? "Revisando…" : "Revisar mi web"}</button>
+            </div>
+            <p id="diagnostic-url-help" className="text-xs text-zinc-400">Usá una página HTTPS sin iniciar sesión. No pegues enlaces privados.</p>
+            <button type="button" disabled={loading} className={`justify-self-start ${linkClass}`}
+              onClick={() => { setNoSite(true); setError(""); setResult(null); track("seo_diagnostic_started", "without_site"); track("seo_diagnostic_result", "without_site"); }}>
+              Todavía no tengo web
+            </button>
+          </form>
+        ) : (
+          <div className="mt-5">
+            <h3 className="text-lg font-semibold text-white">Empezá por el servicio que más te piden</h3>
+            <p className="mt-2 text-sm text-zinc-300">Mostrá ejemplos reales y explicá qué tiene que mandarte la gente para pedir presupuesto. Si hoy consultan por Instagram, podés seguir usándolo y sumar una página que ordene esa información.</p>
+            <button type="button" className={`mt-2 ${linkClass}`} onClick={() => setNoSite(false)}>Quiero revisar una web</button>
+          </div>
+        )}
+
+        {loading && <p role="status" className="mt-2 text-sm text-zinc-300">Buscando los datos de la página…</p>}
+        {error && <p role="alert" className="mt-3 rounded-lg border border-amber-200/30 p-3 text-sm text-amber-100">{error}</p>}
+
+        {result && (
+          <div className="mt-5 min-w-0" aria-live="polite">
+            <h3 className="text-lg font-semibold text-white [overflow-wrap:anywhere]">Resultado para {result.host}</h3>
+            <ul className="mt-3 grid min-w-0 gap-2 lg:grid-cols-3">
+              <ResultCheck label="Señal de indexación" status={result.noindex ? "Revisar" : "Sin bloqueo detectado"}
+                detail={result.noindex ? "La página indica noindex para Google o para los buscadores en general." : "No vimos una indicación noindex en el HTML ni en la respuesta de la página."} />
+              <ResultCheck label="Título SEO" status={result.title ? "Encontrado" : "Falta"} value={result.title}
+                detail={result.title ? "Fijate si explica qué ofrecés, no solo el nombre del negocio." : "Agregá un título que describa la página."} />
+              <ResultCheck label="Descripción SEO" status={result.description ? "Encontrada" : "Falta"} value={result.description}
+                detail={result.description ? "Revisá si explica por qué vale la pena abrir la página." : "Sumá un resumen útil para quien te encuentra en Google."} />
+            </ul>
+            <p className="mt-3 text-sm text-zinc-200"><strong>Qué revisaría primero:</strong> {priority}</p>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-400">Solo revisamos el HTML inicial y la respuesta de una página. No comprobamos el rastreo, la indexación real ni la posición en Google.</p>
+          </div>
+        )}
+
+        {(result || noSite || error) && (
+          <form onSubmit={openReview} className="mt-5 grid min-w-0 gap-3 border-t border-white/10 pt-4">
+            <h3 className="font-semibold text-white">¿Querés que BPR lo mire con vos?</h3>
+            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+              <label className="grid min-w-0 gap-1 text-sm text-zinc-200">Tu nombre (opcional)
+                <input className={inputClass} maxLength={80} autoComplete="given-name" value={name} onChange={(event) => setName(event.target.value)} />
+              </label>
+              <label className="grid min-w-0 gap-1 text-sm text-zinc-200">Negocio o Instagram (opcional)
+                <input className={inputClass} maxLength={100} autoComplete="off" value={business} onChange={(event) => setBusiness(event.target.value)} />
+              </label>
+            </div>
+            <label className="grid min-w-0 gap-1 text-sm text-zinc-200">¿Qué querés mejorar? (opcional)
+              <input className={inputClass} maxLength={160} value={goal} onChange={(event) => setGoal(event.target.value)} />
+            </label>
+            <button type="submit" className={`w-full sm:w-fit ${buttonClass}`}>Pedir revisión por WhatsApp <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></button>
+            <p className="text-xs leading-relaxed text-zinc-400">Estos datos se agregan al borrador para que BPR pueda responderte. Nada se envía hasta que vos mandes el mensaje en WhatsApp.</p>
+          </form>
+        )}
+      </div>
+    </section>
+  );
+}

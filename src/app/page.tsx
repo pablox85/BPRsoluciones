@@ -5,8 +5,10 @@ import { DifferentiatorsSection } from "@/components/sections/DifferentiatorsSec
 import { FaqSection } from "@/components/sections/FaqSection";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { ProcessSection } from "@/components/sections/ProcessSection";
+import { SeoDiagnostic } from "@/components/sections/SeoDiagnostic";
 import { ServicesSection } from "@/components/sections/ServicesSection";
 import { TrustBar } from "@/components/sections/TrustBar";
+import { siteConfig } from "@/config/site";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -23,6 +25,9 @@ export default function HomePage() {
       <HeroSection />
       <ServicesSection showDetailsLinks />
       <TrustBar />
+      {process.env.VERCEL_ENV !== "production" && (
+        <SeoDiagnostic whatsappUrl={siteConfig.whatsappUrl} />
+      )}
       <DifferentiatorsSection />
       <ProcessSection />
       <FaqSection page="home" />
