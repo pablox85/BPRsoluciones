@@ -171,7 +171,7 @@ export function HeroProjectCarousel() {
             }
           }, 150);
         }}
-        className="group/carousel flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-mint"
+        className="group/carousel relative flex max-w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-mint"
       >
         {slides.map(({ project, index, copy }) => (
           <article key={copy ?? project.name} data-project-copy={copy ?? undefined} aria-hidden={copy ? true : undefined} inert={Boolean(copy) || index !== active} className={`w-full min-w-0 shrink-0 snap-start snap-always ${copy ? "hidden group-data-[loop-ready=true]/carousel:block" : ""}`}>
@@ -180,8 +180,8 @@ export function HeroProjectCarousel() {
             </div>
             <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 px-2 pt-2">
               <p className="font-heading text-base font-semibold text-white sm:text-lg">{project.name}</p>
-              <Link tabIndex={copy ? -1 : undefined} href={project.href} className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-zinc-200 underline decoration-white/25 underline-offset-4 hover:text-neon-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-neon-mint">
-                Ver caso <span className="sr-only">de {project.name}</span>
+              <Link tabIndex={copy ? -1 : undefined} aria-label={`Ver caso de ${project.name}`} href={project.href} className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-zinc-200 underline decoration-white/25 underline-offset-4 hover:text-neon-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-neon-mint">
+                Ver caso
                 <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
