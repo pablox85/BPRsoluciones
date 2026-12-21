@@ -34,7 +34,7 @@ export function Header() {
   }, [pathname]);
 
   useEffect(() => {
-    const desktopLayout = window.matchMedia("(min-width: 768px)");
+    const desktopLayout = window.matchMedia("(min-width: 1024px)");
     const closeAtDesktop = (event: MediaQueryListEvent) => {
       if (event.matches) menuDialogRef.current?.close();
     };
@@ -85,7 +85,7 @@ export function Header() {
           aria-haspopup="dialog"
           aria-expanded={isMenuOpen}
           aria-label="Abrir menú"
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/10 text-zinc-200 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 md:hidden"
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/10 text-zinc-200 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 lg:hidden"
           onClick={openMenu}
         >
           <span aria-hidden="true" className="grid w-5 gap-1">
@@ -96,7 +96,7 @@ export function Header() {
         </button>
         <nav
           aria-label="Accesos destacados"
-          className="mobile-secondary-nav basis-full pb-2 pt-2 md:hidden"
+          className="mobile-secondary-nav basis-full pb-2 pt-2 lg:hidden"
         >
           <div className="grid grid-cols-2 gap-2">
             {mobileSecondaryLinks.map((link) => {
@@ -123,7 +123,7 @@ export function Header() {
         <nav
           id="main-navigation"
           aria-label="Principal"
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
           {navLinks.map((link) =>
             (() => {
@@ -137,12 +137,12 @@ export function Header() {
                   key={link.href}
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`flex relative min-h-10 items-center justify-center whitespace-nowrap rounded-xl px-2 text-center text-[0.7rem] font-semibold transition duration-200 hover:-translate-y-1 hover:border-neon-cyan/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 md:px-3 md:text-sm ${
+                  className={`flex relative min-h-10 items-center justify-center whitespace-nowrap rounded-xl px-2 text-center text-[0.7rem] font-semibold transition duration-200 hover:-translate-y-1 hover:border-neon-cyan/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 lg:px-3 lg:text-sm ${
                     isContact
-                      ? "border border-neon-mint/45 bg-neon-mint px-3 text-ink-950 shadow-[0_0_24px_rgba(0,255,198,0.16),inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-white md:px-4"
+                      ? "border border-neon-mint/45 bg-neon-mint px-3 text-ink-950 shadow-[0_0_24px_rgba(0,255,198,0.16),inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-white lg:px-4"
                       : isActive
-                        ? "premium-surface border-neon-mint/35 bg-[linear-gradient(145deg,rgba(24,47,49,0.78),rgba(10,24,27,0.72))] text-white shadow-[inset_0_1px_0_rgba(223,255,250,0.035)] md:border-neon-mint/35 md:bg-white/[0.08] md:shadow-[inset_0_0_0_1px_rgba(114,231,206,0.16)]"
-                        : "border border-white/10 bg-[linear-gradient(145deg,rgba(24,47,49,0.62),rgba(10,24,27,0.56))] text-zinc-300 shadow-[inset_0_1px_0_rgba(223,255,250,0.035)] hover:bg-ink-850 hover:text-white md:border-transparent md:bg-transparent md:shadow-none md:hover:bg-white/[0.05]"
+                        ? "premium-surface border-neon-mint/35 bg-[linear-gradient(145deg,rgba(24,47,49,0.78),rgba(10,24,27,0.72))] text-white shadow-[inset_0_1px_0_rgba(223,255,250,0.035)] lg:border-neon-mint/35 lg:bg-white/[0.08] lg:shadow-[inset_0_0_0_1px_rgba(114,231,206,0.16)]"
+                        : "border border-white/10 bg-[linear-gradient(145deg,rgba(24,47,49,0.62),rgba(10,24,27,0.56))] text-zinc-300 shadow-[inset_0_1px_0_rgba(223,255,250,0.035)] hover:bg-ink-850 hover:text-white lg:border-transparent lg:bg-transparent lg:shadow-none lg:hover:bg-white/[0.05]"
                   }`}
                 >
                   {link.label}
@@ -156,7 +156,7 @@ export function Header() {
         ref={menuDialogRef}
         id="mobile-navigation-dialog"
         aria-labelledby="mobile-navigation-title"
-        className="fixed inset-x-3 top-3 m-0 max-h-[calc(100dvh-1.5rem)] w-auto max-w-none overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/15 bg-ink-950 p-3 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm md:hidden"
+        className="fixed inset-x-3 top-3 m-0 max-h-[calc(100dvh-1.5rem)] w-auto max-w-none overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/15 bg-ink-950 p-3 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm lg:hidden"
         onClose={() => {
           setIsMenuOpen(false);
           if (menuButtonRef.current?.getClientRects().length) {
