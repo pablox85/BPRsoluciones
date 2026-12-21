@@ -18,14 +18,14 @@ export function HeroSection() {
             Estudio digital · Uruguay
           </p>
           <h1 className="max-w-xl text-balance font-heading text-[clamp(2.5rem,6vw,4.65rem)] font-semibold leading-[1.03] tracking-[-0.055em] text-white">
-            Diseño web para empresas en Uruguay
+            Páginas web para empresas en Uruguay
           </h1>
           <p className="mt-5 max-w-[36rem] text-pretty text-base leading-7 text-zinc-300 sm:text-lg">
             Creamos páginas para mostrar lo que hacés, respaldar tu trabajo con
             ejemplos y facilitar que tus clientes te pidan un presupuesto.
           </p>
           <div data-hero-cta className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <ButtonLink href={siteConfig.whatsappUrl} className="min-h-12 gap-2" aria-label="Pedir presupuesto por WhatsApp">
+            <ButtonLink href={siteConfig.whatsappUrl} className="min-h-12 gap-2 motion-reduce:transition-none motion-reduce:transform-none" aria-label="Pedir presupuesto por WhatsApp">
               <FaWhatsapp className="size-4" aria-hidden="true" />
               Pedir presupuesto
             </ButtonLink>
