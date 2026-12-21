@@ -21,8 +21,8 @@ const googleBusinessUrl = "https://share.google/UrT0Lj4z0n8rvxSNJ";
 
 // Short excerpts, in the original wording, from the two written reviews.
 const googleReviewExcerpts = [
-  { text: "Tremendo trabajo en el diseño y funcionalidad de la página web", shortened: true },
-  { text: "hicieron que una tarea que yo sentía complicada se hiciera muy sencilla.", shortened: false },
+  { author: "Polarizados Del Este", text: "Tremendo trabajo en el diseño y funcionalidad de la página web", shortened: true },
+  { author: "Fernanda Barboza", text: "hicieron que una tarea que yo sentía complicada se hiciera muy sencilla.", shortened: false },
 ];
 
 const items = [
@@ -143,12 +143,13 @@ export function TrustBar() {
           </div>
         </div>
         <ul aria-label="Extractos de reseñas de Google" className="mt-4 grid gap-3 sm:grid-cols-2">
-          {googleReviewExcerpts.map(({ text, shortened }) => (
+          {googleReviewExcerpts.map(({ author, text, shortened }) => (
             <li key={text} className="min-w-0 rounded-xl border border-white/10 bg-white/[0.035] p-4">
               <blockquote className="break-words text-sm leading-relaxed text-zinc-100">
                 <p>“{text}{shortened ? "…" : ""}”</p>
               </blockquote>
-              <p className="mt-2 text-xs font-medium text-zinc-400">Extracto de una reseña de Google · 5 de 5</p>
+              <p className="mt-3 break-words text-sm font-semibold text-zinc-100">{author}</p>
+              <p className="mt-1 text-xs text-zinc-400">Extracto de una reseña de Google · 5 de 5</p>
             </li>
           ))}
         </ul>
