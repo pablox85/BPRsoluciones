@@ -9,15 +9,15 @@ const healthy = {
   noindex: false,
 };
 
-test("a clean basic result has an honest scope cap and no invented issue", () => {
+test("a clean result earns full points for the three basic checks", () => {
   const result = scoreSeo(healthy);
-  assert.equal(result.score, 8);
+  assert.equal(result.score, 10);
   assert.equal(result.priority, null);
 });
 
 test("missing metadata yields an actionable explanation", () => {
   const result = scoreSeo({ ...healthy, title: null, description: null });
-  assert.equal(result.score, 3);
+  assert.equal(result.score, 4);
   assert.equal(result.title.status, "Falta");
   assert.equal(result.description.status, "Falta");
   assert.match(result.priority, /título/);
@@ -25,7 +25,7 @@ test("missing metadata yields an actionable explanation", () => {
 
 test("generic title and brief description are flagged for review", () => {
   const result = scoreSeo({ ...healthy, title: "Inicio | BPR Soluciones", description: "Bienvenidos a BPR." });
-  assert.equal(result.score, 5);
+  assert.equal(result.score, 7);
   assert.equal(result.title.status, "Revisar");
   assert.equal(result.description.status, "Revisar");
 });

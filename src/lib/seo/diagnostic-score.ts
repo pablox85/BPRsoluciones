@@ -9,10 +9,10 @@ export function scoreSeo({ title, description, noindex }: SeoDiagnosis) {
   const titleWeak = Boolean(titleText) && (titleLead.length < 8 || genericTitle.test(titleLead));
   const descriptionWeak = Boolean(descriptionText) && descriptionText.length < 45;
   const titlePoints = titleText ? (titleWeak ? 1 : 3) : 0;
-  const descriptionPoints = descriptionText ? (descriptionWeak ? 1 : 2) : 0;
-  const measured = (noindex ? 0 : 3) + titlePoints + descriptionPoints;
+  const descriptionPoints = descriptionText ? (descriptionWeak ? 2 : 3) : 0;
+  const measured = (noindex ? 0 : 4) + titlePoints + descriptionPoints;
   return {
-    score: Math.max(1, Math.min(noindex ? 4 : 8, measured)),
+    score: Math.max(1, Math.min(noindex ? 4 : 10, measured)),
     indexation: {
       score: noindex ? 1 : 10,
       status: noindex ? "Revisar" : "Sin noindex detectado",
