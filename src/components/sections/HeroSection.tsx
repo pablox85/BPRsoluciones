@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { HeroProjectCarousel } from "@/components/sections/HeroProjectCarousel";
 import { FaWhatsapp } from "react-icons/fa6";
 import { ButtonLink } from "@/components/ui/Buttons";
 import { siteConfig } from "@/config/site";
@@ -46,37 +45,7 @@ export function HeroSection() {
           </p>
         </div>
 
-        <div className="min-w-0 rounded-3xl border border-white/10 bg-ink-900 p-3 shadow-[0_24px_80px_-48px_rgba(20,184,166,0.45)] sm:p-4">
-          <div className="flex items-center justify-between gap-3 px-2 pb-3 pt-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-neon-mint">
-              Proyecto en producción
-            </p>
-            <span aria-hidden="true" className="size-2 rounded-full bg-neon-mint" />
-          </div>
-          <div data-hero-project-image className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-ink-950 sm:aspect-[16/11]">
-            <Image
-              src="/images/projects/casa-protegida-inicio.webp"
-              alt="Vista de la página de inicio de Casa Protegida"
-              fill
-              preload
-              sizes="(min-width: 1280px) 500px, (min-width: 1024px) 44vw, 92vw"
-              className="object-cover object-top"
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-3 px-2 pt-3">
-            <p className="font-heading text-lg font-semibold text-white">Casa Protegida</p>
-            <Link href="/proyectos/casa-protegida" className={secondaryLink}>
-              Ver caso <span className="sr-only">de Casa Protegida</span>
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="border-t border-white/10 px-2">
-            <Link href="/proyectos/polarizados-del-este" className={secondaryLink}>
-              Ver también: Polarizados del Este
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
+        <HeroProjectCarousel />
       </div>
     </section>
   );
