@@ -14,10 +14,10 @@ import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { cardSurfaceClass } from "@/components/ui/Card";
 
-// Update this published count when the Google Business Profile count changes.
+// Verified summary from the Google Business Profile, 21 Dec 2026.
 const googleReviewCount = 4;
-const googleMapsSearchUrl =
-  "https://www.google.com/maps/search/?api=1&query=BPR%20Soluciones%20Uruguay";
+const googleRating = "5,0";
+const googleBusinessUrl = "https://share.google/UrT0Lj4z0n8rvxSNJ";
 
 const items = [
   {
@@ -120,14 +120,16 @@ export function TrustBar() {
           </span>
           <div>
             <p className="text-sm font-semibold text-zinc-100">BPR Soluciones en Google</p>
-            <p className="mt-1 text-sm text-zinc-300">{googleReviewCount} reseñas</p>
+            <p className="mt-1 text-sm text-zinc-300">
+              {googleRating} de 5 · {googleReviewCount} reseñas
+            </p>
           </div>
         </div>
         <a
-          href={googleMapsSearchUrl}
+          href={googleBusinessUrl}
           className="w-fit rounded-sm text-sm font-semibold text-neon-mint underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint"
         >
-          Buscar BPR en Google Maps
+          Ver reseñas en Google
         </a>
       </div>
       <div className="mx-auto grid max-w-6xl grid-cols-2 items-start gap-3 md:grid-cols-5">
