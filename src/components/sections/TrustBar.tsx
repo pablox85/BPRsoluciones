@@ -6,12 +6,18 @@ import {
   FolderKanban,
   Gauge,
   LineChart,
+  MapPin,
   SearchCheck,
 } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { cardSurfaceClass } from "@/components/ui/Card";
+
+// Update this published count when the Google Business Profile count changes.
+const googleReviewCount = 4;
+const googleMapsSearchUrl =
+  "https://www.google.com/maps/search/?api=1&query=BPR%20Soluciones%20Uruguay";
 
 const items = [
   {
@@ -107,6 +113,23 @@ export function TrustBar() {
       aria-label="Confianza"
       className="px-4 sm:px-6 lg:px-8"
     >
+      <div className="mx-auto mb-3 flex max-w-6xl flex-col gap-4 rounded-2xl border border-white/10 bg-ink-900 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full border border-neon-mint/20 bg-neon-mint/5">
+            <MapPin className="size-5 text-neon-mint" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-zinc-100">BPR Soluciones en Google</p>
+            <p className="mt-1 text-sm text-zinc-300">{googleReviewCount} reseñas</p>
+          </div>
+        </div>
+        <a
+          href={googleMapsSearchUrl}
+          className="w-fit rounded-sm text-sm font-semibold text-neon-mint underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint"
+        >
+          Buscar BPR en Google Maps
+        </a>
+      </div>
       <div className="mx-auto grid max-w-6xl grid-cols-2 items-start gap-3 md:grid-cols-5">
         {items.map(({ label, description, icon: Icon, href }, index) => (
           <article
