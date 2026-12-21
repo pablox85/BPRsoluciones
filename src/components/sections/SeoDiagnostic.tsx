@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import posthog from "posthog-js";
-import { ArrowUpRight, SearchCheck } from "lucide-react";
+import { ArrowUpRight, Award, SearchCheck } from "lucide-react";
+import portfolio from "@/config/seo-portfolio.json";
+import { findPortfolioProject } from "@/lib/seo/diagnostic-portfolio";
 import type { SeoDiagnosis } from "@/lib/seo/diagnostic";
 import { scoreSeo } from "@/lib/seo/diagnostic-score";
 
@@ -45,12 +47,15 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
   const [goal, setGoal] = useState("");
+  const [reviewedUrl, setReviewedUrl] = useState("");
   const assessment = result ? scoreSeo(result) : null;
+  const project = !loading && (result || error) ? findPortfolioProject(result?.host ?? reviewedUrl, portfolio) : null;
 
   async function diagnose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading || !url.trim()) return;
     setLoading(true);
+    setReviewedUrl(url);
     setResult(null);
     setError("");
     track("seo_diagnostic_started", "with_site");
@@ -114,6 +119,18 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
               <button type="submit" disabled={loading} className={buttonClass}>{loading ? "Revisando…" : "Revisar mi web"}</button>
             </div>
             <p id="diagnostic-url-help" className="text-xs text-zinc-400">Usá una página HTTPS sin iniciar sesión. No pegues enlaces privados.</p>
+            {portfolio.length > 0 && (
+              <div className="flex min-w-0 flex-wrap items-center gap-2 py-1">
+                <span className="text-xs text-zinc-300">Probá con un proyecto de BPR:</span>
+                {portfolio.map(({ name, domain }) => (
+                  <button type="button" key={domain} disabled={loading}
+                    onClick={() => { setUrl(`https://${domain}`); setResult(null); setError(""); }}
+                    className="min-h-10 min-w-0 rounded-lg border border-white/15 px-2.5 py-1 text-left text-xs font-semibold text-zinc-100 hover:border-neon-mint [overflow-wrap:anywhere]">
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
             <button type="button" disabled={loading} className={`justify-self-start ${linkClass}`}
               onClick={() => { setNoSite(true); setError(""); setResult(null); track("seo_diagnostic_started", "without_site"); track("seo_diagnostic_result", "without_site"); }}>
               Todavía no tengo web
@@ -130,6 +147,17 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
         {loading && <p role="status" className="mt-2 text-sm text-zinc-300">Buscando los datos de la página…</p>}
         {error && <p role="alert" className="mt-3 rounded-lg border border-amber-200/30 p-3 text-sm text-amber-100">{error}</p>}
 
+        {project && (
+          <aside className="mt-5 flex min-w-0 flex-wrap items-start gap-3 rounded-xl border border-neon-mint/40 bg-neon-mint/10 p-4" aria-label="Distinción del portafolio BPR">
+            <Award aria-hidden="true" className="size-6 shrink-0 text-neon-mint" />
+            <div className="min-w-0 flex-1 basis-44">
+              <p className="text-xs font-bold uppercase tracking-wider text-neon-mint">Distinción de portafolio BPR</p>
+              <p className="mt-1 font-semibold text-white [overflow-wrap:anywhere]">{project.name}</p>
+              <p className="mt-1 text-xs text-zinc-300">Valoración editorial asignada por BPR a sus proyectos. No es la nota del chequeo SEO automático.</p>
+            </div>
+            <p className="shrink-0 text-2xl font-bold tabular-nums text-neon-mint">10/10</p>
+          </aside>
+        )}
         {result && assessment && (
           <div className="mt-5 min-w-0" aria-live="polite">
             <h3 className="text-lg font-semibold text-white [overflow-wrap:anywhere]">Resultado para {result.host}</h3>
