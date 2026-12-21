@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import posthog from "posthog-js";
 import { ArrowUpRight, SearchCheck } from "lucide-react";
-import portfolio from "@/config/seo-portfolio.json";
 import type { SeoDiagnosis } from "@/lib/seo/diagnostic";
 import { scoreSeo } from "@/lib/seo/diagnostic-score";
 
@@ -115,18 +114,6 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
               <button type="submit" disabled={loading} className={buttonClass}>{loading ? "Revisando…" : "Revisar mi web"}</button>
             </div>
             <p id="diagnostic-url-help" className="text-xs text-zinc-400">Usá una página HTTPS sin iniciar sesión. No pegues enlaces privados.</p>
-            {portfolio.length > 0 && (
-              <div className="flex min-w-0 flex-wrap items-center gap-2 py-1">
-                <span className="text-xs text-zinc-300">Probá con un proyecto de BPR:</span>
-                {portfolio.map(({ name, domain }) => (
-                  <button type="button" key={domain} disabled={loading}
-                    onClick={() => { setUrl(`https://${domain}`); setResult(null); setError(""); }}
-                    className="min-h-10 min-w-0 rounded-lg border border-white/15 px-2.5 py-1 text-left text-xs font-semibold text-zinc-100 hover:border-neon-mint [overflow-wrap:anywhere]">
-                    {name}
-                  </button>
-                ))}
-              </div>
-            )}
             <button type="button" disabled={loading} className={`justify-self-start ${linkClass}`}
               onClick={() => { setNoSite(true); setError(""); setResult(null); track("seo_diagnostic_started", "without_site"); track("seo_diagnostic_result", "without_site"); }}>
               Todavía no tengo web
