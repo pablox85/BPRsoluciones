@@ -40,3 +40,48 @@ export function scoreSeo({ title, description, noindex }: SeoDiagnosis) {
       : null,
   };
 }
+
+
+// Results arrive from the browser; validate the measured fields and recompute
+// the score with the same rules rather than trusting a client-supplied score.
+export function parseSeoLeadDiagnosis(value: unknown, host: string): SeoDiagnosis | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const data = value as Record<string, unknown>;
+  const validText = (text: unknown) => text === null || (typeof text === "string" && text.length <= 300);
+  if (data.host !== host || typeof data.noindex !== "boolean" ||
+      !validText(data.title) || !validText(data.description)) return null;
+  const clean = (text: unknown) => typeof text === "string"
+    ? text.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, " ").trim() || null
+    : null;
+  return { host, noindex: data.noindex, title: clean(data.title), description: clean(data.description) };
+}
+
+export function formatSeoLeadEmail(email: string, diagnosis: SeoDiagnosis) {
+  const assessment = scoreSeo(diagnosis);
+  const check = (label: string, item: typeof assessment.title, value?: string | null) => [
+    `${label}: ${item.score}/10 — ${item.status}`,
+    item.detail,
+    ...(value !== undefined ? [`Valor detectado: ${value ?? "No encontrado"}`] : []),
+  ].join("\n");
+  return [
+    "Un visitante completó el diagnóstico SEO de BPR.",
+    "",
+    `Correo: ${email}`,
+    `Dominio revisado: ${diagnosis.host}`,
+    `Puntuación SEO inicial: ${assessment.score}/10`,
+    "",
+    "RESULTADO DE LOS CHEQUEOS",
+    check("Señal de indexación", assessment.indexation),
+    "",
+    check("Título SEO", assessment.title, diagnosis.title),
+    "",
+    check("Descripción SEO", assessment.description, diagnosis.description),
+    "",
+    assessment.priority ? `Qué corregir primero: ${assessment.priority}`
+      : "No detectamos problemas en estos tres chequeos. Eso no equivale a una auditoría completa.",
+    "",
+    "Solo se revisa el HTML inicial y la respuesta de una página. No confirma la indexación real ni posición en Google.",
+    "",
+    "Podés usar Responder para darle seguimiento a esta consulta.",
+  ].join("\n");
+}

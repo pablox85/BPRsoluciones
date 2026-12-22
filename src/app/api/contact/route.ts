@@ -1,6 +1,7 @@
 import { SeverityNumber } from "@opentelemetry/api-logs";
 import { after, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { formatSeoLeadEmail, parseSeoLeadDiagnosis } from "@/lib/seo/diagnostic-score";
 import {
   ContactInputError, isSingleContactEmail, readContactPayload, validateContactRequest,
 } from "@/lib/contact/guard";
@@ -95,6 +96,7 @@ export async function POST(request: Request) {
     }
     const seoHost = typeof body.reviewedHost === "string" ? body.reviewedHost.trim().toLowerCase() : "";
     const validSeoHost = seoHost.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(seoHost);
+    const seoDiagnosis = isSeoLead && validSeoHost ? parseSeoLeadDiagnosis(body.diagnosis, seoHost) : null;
     const name = readText(body.name, 120).replace(/\s+/g, " ");
     const company = readText(body.company, 160);
     const email = typeof body.email === "string" ? body.email.trim() : "";
@@ -112,9 +114,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!isSingleContactEmail(email) || (isSeoLead ? !validSeoHost : !name || !message)) {
+    if (!isSingleContactEmail(email) || (isSeoLead ? !seoDiagnosis : !name || !message)) {
       return apiError(
-        isSeoLead ? "Ingresá un correo y un dominio válidos." : "Completá tu nombre, un email válido y el mensaje.",
+        isSeoLead ? "Ingresá un correo y un diagnóstico válidos." : "Completá tu nombre, un email válido y el mensaje.",
         "FORM_VALIDATION_FAILED",
         400,
         requestId,
@@ -171,14 +173,7 @@ export async function POST(request: Request) {
       to,
       replyTo: { name: "", address: email },
       subject: isSeoLead ? "Nueva consulta del diagnóstico SEO de BPR" : `Nueva consulta web — ${name}`,
-      text: isSeoLead ? [
-        "Un visitante completó el diagnóstico SEO de BPR.",
-        "",
-        `Correo: ${email}`,
-        `Dominio revisado: ${seoHost}`,
-        "",
-        "Podés usar Responder para darle seguimiento a esta consulta.",
-      ].join("\n") : [
+      text: isSeoLead && seoDiagnosis ? formatSeoLeadEmail(email, seoDiagnosis) : [
         "Nueva consulta desde bprsoluciones.",
         "",
         `Nombre: ${name}`,

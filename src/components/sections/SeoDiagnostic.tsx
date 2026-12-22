@@ -80,7 +80,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
         const delivery = await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ source: "seo_diagnostic", email: contactEmail, reviewedHost: diagnosis.host }),
+          body: JSON.stringify({ source: "seo_diagnostic", email: contactEmail, reviewedHost: diagnosis.host, diagnosis }),
           keepalive: true,
         });
         if (!delivery.ok) throw new Error("Contact notification not accepted");
@@ -154,7 +154,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
                   placeholder="tu@empresa.uy" aria-describedby="diagnostic-email-help" data-clarity-mask="true"
                   className={`${inputClass} ph-no-capture ph-mask`} />
                 <p id="diagnostic-email-help" className="text-xs leading-relaxed text-zinc-400">
-                  BPR recibe tu correo y el dominio revisado para poder contactarte sobre esta consulta. El resultado aparece en pantalla.
+                  BPR recibe tu correo, el dominio y el resultado del diagnóstico para poder contactarte sobre esta consulta. El resultado aparece en pantalla.
                 </p>
                 <button type="submit" disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#d5ff38] px-4 py-2 text-center text-sm font-extrabold text-[#151a06] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d5ff38] disabled:opacity-60">
                   {loading && !result ? "Revisando…" : "Revisar mi web"} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
