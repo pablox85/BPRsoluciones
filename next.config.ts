@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       ],
+    }, {
+      source: "/:path*",
+      has: [{ type: "host", value: "preview.bprsoluciones.uy" }],
+      headers: [{ key: "X-Robots-Tag", value: "noindex" }],
     }];
   },
   allowedDevOrigins: ["192.168.1.14"],
