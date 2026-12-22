@@ -12,6 +12,7 @@ export function Header({ showDiagnostic = false }: { showDiagnostic?: boolean })
   const menuDialogRef = useRef<HTMLDialogElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
+  const closingAnimationsRef = useRef<Animation[] | null>(null);
   const menuLinks = showDiagnostic
     ? [...navLinks.slice(0, -1), { href: "/#diagnostico-seo", label: "Diagnóstico SEO" }, ...navLinks.slice(-1)]
     : navLinks;
@@ -63,6 +64,51 @@ export function Header({ showDiagnostic = false }: { showDiagnostic?: boolean })
       document.body.style.overflow = previousOverflow;
     };
   }, [isMenuOpen]);
+
+  // Keep the native modal (and backdrop) active until the last exit animation
+  // completes. Snapshot the current entrance state to avoid flashes on quick taps.
+  function closeMenu() {
+    const dialog = menuDialogRef.current;
+    if (!dialog?.open || closingAnimationsRef.current) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        typeof dialog.animate !== "function") {
+      dialog.close();
+      return;
+    }
+
+    const links = Array.from(dialog.querySelectorAll<HTMLAnchorElement>(".mobile-menu-link"));
+    const frames = links.map((link) => {
+      const style = getComputedStyle(link);
+      return { opacity: style.opacity, transform: style.transform };
+    });
+    dialog.dataset.closing = "true";
+    const animations: Animation[] = [];
+    closingAnimationsRef.current = animations;
+    try {
+      const maxDelay = Math.max(0, Math.min(links.length - 1, 9)) * 30;
+      links.forEach((link, index) => {
+        animations.push(link.animate(
+          [frames[index], { opacity: 0, transform: "translateY(-8px)" }],
+          {
+            duration: 180,
+            delay: Math.min(links.length - 1 - index, 9) * 30,
+            easing: "cubic-bezier(0.4, 0, 0.6, 1)",
+            fill: "both",
+          },
+        ));
+      });
+      animations.push(dialog.animate(
+        [{ opacity: 1 }, { opacity: 0 }],
+        { duration: 90, delay: maxDelay + 90, easing: "ease-out", fill: "both" },
+      ));
+      void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+        if (closingAnimationsRef.current === animations && dialog.open) dialog.close();
+      });
+    } catch {
+      dialog.close();
+    }
+  }
 
   function openMenu(event: MouseEvent<HTMLButtonElement>) {
     const dialog = menuDialogRef.current;
@@ -150,7 +196,15 @@ export function Header({ showDiagnostic = false }: { showDiagnostic?: boolean })
         id="mobile-navigation-dialog"
         aria-labelledby="mobile-navigation-title"
         className="fixed inset-x-0 top-3 mx-auto mb-0 mt-0 box-border max-h-[calc(100dvh_-_1.5rem)] w-[calc(100dvw_-_1.5rem)] min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/15 bg-ink-950 p-3 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm xl:hidden"
+        onCancel={(event) => {
+          event.preventDefault();
+          closeMenu();
+        }}
         onClose={() => {
+          const animations = closingAnimationsRef.current;
+          closingAnimationsRef.current = null;
+          animations?.forEach((animation) => animation.cancel());
+          if (menuDialogRef.current) delete menuDialogRef.current.dataset.closing;
           setIsMenuOpen(false);
           if (menuTriggerRef.current?.getClientRects().length) {
             menuTriggerRef.current.focus({ preventScroll: true });
@@ -166,7 +220,7 @@ export function Header({ showDiagnostic = false }: { showDiagnostic?: boolean })
             event.clientY < top ||
             event.clientY > bottom
           ) {
-            event.currentTarget.close();
+            closeMenu();
           }
         }}
         onKeyDown={(event) => {
@@ -195,7 +249,7 @@ export function Header({ showDiagnostic = false }: { showDiagnostic?: boolean })
             ref={mobileCloseButtonRef}
             type="button"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/15 px-3 text-sm font-semibold transition-colors hover:bg-white/10 motion-reduce:transition-none"
-            onClick={() => menuDialogRef.current?.close()}
+            onClick={closeMenu}
           >
             Cerrar
           </button>
@@ -211,7 +265,13 @@ export function Header({ showDiagnostic = false }: { showDiagnostic?: boolean })
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                onClick={() => menuDialogRef.current?.close()}
+                onClick={(event) => {
+                  if (closingAnimationsRef.current) {
+                    event.preventDefault();
+                    return;
+                  }
+                  closeMenu();
+                }}
                 style={{ "--mobile-menu-delay": `${Math.min(index, 9) * 38}ms` } as CSSProperties}
                 className={`mobile-menu-link flex min-h-11 min-w-0 items-center break-words rounded-xl border px-3 text-sm font-semibold transition-colors motion-reduce:transition-none ${
                   link.href === "/contacto"

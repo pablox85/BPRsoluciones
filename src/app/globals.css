@@ -335,14 +335,19 @@ html:not(.motion-ready) .site-shell *::after {
 /* Restart the stagger on every native mobile dialog opening, without
    changing layout or delaying navigation. Keyboard focus stays visible. */
 @media (prefers-reduced-motion: no-preference) {
-  #mobile-navigation-dialog[open] .mobile-menu-link {
+  #mobile-navigation-dialog[open]:not([data-closing]) .mobile-menu-link {
     animation: mobileMenuLinkEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
     animation-delay: var(--mobile-menu-delay, 0ms);
   }
 
-  #mobile-navigation-dialog[open] .mobile-menu-link:focus-visible {
-    animation: none;
+  #mobile-navigation-dialog[open]:not([data-closing]) .mobile-menu-link:focus-visible {
+    opacity: 1 !important;
+    transform: none !important;
   }
+}
+
+#mobile-navigation-dialog[data-closing] .mobile-menu-link {
+  pointer-events: none;
 }
 
 @keyframes mobileMenuLinkEnter {
