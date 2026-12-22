@@ -16,6 +16,7 @@ const previewScriptHosts = [
   "https://us-assets.i.posthog.com",
   "https://eu-assets.i.posthog.com",
   "https://va.vercel-scripts.com",
+  "https://vercel.live",
 ] as const;
 
 const previewScriptCsp = [
@@ -42,7 +43,7 @@ const nextConfig: NextConfig = {
       has: [{ type: "host", value: "preview.bprsoluciones.uy" }],
       headers: [
         { key: "X-Robots-Tag", value: "noindex" },
-        { key: "Content-Security-Policy-Report-Only", value: previewScriptCsp },
+        { key: "Content-Security-Policy", value: previewScriptCsp },
       ],
     }];
   },
