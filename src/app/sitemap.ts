@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/diseno-web-uruguay",
     "/desarrollo-web-uruguay",
     "/proyectos",
+    "/sobre-bpr",
     "/proyectos/casa-protegida",
     "/proyectos/polarizados-del-este",
     "/preguntas-frecuentes",

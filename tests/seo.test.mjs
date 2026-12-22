@@ -44,6 +44,7 @@ const files = [
   "diseno-web-uruguay.html",
   "desarrollo-web-uruguay.html",
   "proyectos.html",
+  "sobre-bpr.html",
   "proyectos/casa-protegida.html",
   "proyectos/polarizados-del-este.html",
   "preguntas-frecuentes.html",
@@ -237,4 +238,22 @@ test("case, pricing and service pages expose the new content and links", async (
     [...article.matchAll(/<th scope="row"[^>]*>(Starter|Business|Premium)/g)].map((match) => match[1]),
     ["Starter", "Business", "Premium"],
   );
+});
+
+test("About BPR: crawlable links, truthful identity and matching structured data", () => {
+  const about = readFileSync(root + "sobre-bpr.html", "utf8");
+  const home = readFileSync(root + "index.html", "utf8");
+  assert(home.includes('href="/sobre-bpr"'));
+  assert(home.includes("Pablo Pérez"));
+  assert(about.includes("Pablo Pérez"));
+  assert(about.includes('href="/proyectos/casa-protegida"'));
+  assert(about.includes('href="/proyectos/polarizados-del-este"'));
+  assert(about.includes('href="/contacto"'));
+  const nodes = nodesOf(about);
+  const person = nodes.find((node) => node["@type"] === "Person");
+  const organization = nodes.find((node) => node["@type"] === "Organization");
+  const page = nodes.find((node) => node["@type"] === "AboutPage");
+  assert.equal(person.name, "Pablo Pérez");
+  assert.equal(person.worksFor["@id"], organization["@id"]);
+  assert(page.about.some((item) => item["@id"] === person["@id"]));
 });

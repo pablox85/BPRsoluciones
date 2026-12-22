@@ -22,6 +22,7 @@ export const navLinks = [
   { href: "/diseno-web-uruguay", label: "Diseño web" },
   { href: "/desarrollo-web-uruguay", label: "Desarrollo web" },
   { href: "/proyectos", label: "Nuestros proyectos" },
+  { href: "/sobre-bpr", label: "Sobre BPR" },
   { href: "/preguntas-frecuentes", label: "FAQs" },
   { href: "/blog", label: "Blog" },
 
