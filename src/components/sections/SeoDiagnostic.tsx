@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import posthog from "posthog-js";
-import { ArrowRight, ArrowUpRight, ScanLine, SearchCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ScanLine, SearchCheck } from "lucide-react";
 import type { SeoDiagnosis } from "@/lib/seo/diagnostic";
 import { scoreSeo } from "@/lib/seo/diagnostic-score";
 
@@ -52,7 +52,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
   async function diagnose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const contactEmail = email.trim();
-    if (loading || !url.trim() || !contactEmail) return;
+    if (loading || result || !url.trim() || !contactEmail) return;
     setLoading(true);
     setResult(null);
     setError("");
@@ -144,7 +144,15 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
                 <label htmlFor="diagnostic-url" className="text-sm font-semibold text-white">Dirección pública de tu web</label>
                 <div className="grid min-w-0 gap-2">
                   <input id="diagnostic-url" type="text" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={1000}
-                    value={url} readOnly={loading} onChange={(event) => setUrl(event.target.value)}
+                    value={url} readOnly={loading} onChange={(event) => {
+                      const next = event.target.value;
+                      if (next.trim() !== url.trim()) {
+                        setResult(null);
+                        setLeadNotice("");
+                        setError("");
+                      }
+                      setUrl(next);
+                    }}
                     placeholder="ejemplo.uy" aria-describedby="diagnostic-url-help" className={inputClass} />
                 </div>
                 <p id="diagnostic-url-help" className="text-xs text-zinc-400">Usá una página HTTPS sin iniciar sesión. No pegues enlaces privados.</p>
@@ -156,8 +164,8 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
                 <p id="diagnostic-email-help" className="text-xs leading-relaxed text-zinc-400">
                   BPR recibe tu correo, el dominio y el resultado del diagnóstico para poder contactarte sobre esta consulta. El resultado aparece en pantalla.
                 </p>
-                <button type="submit" disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#d5ff38] px-4 py-2 text-center text-sm font-extrabold text-[#151a06] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d5ff38] disabled:opacity-60">
-                  {loading && !result ? "Revisando…" : "Revisar mi web"} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                <button type="submit" disabled={loading || Boolean(result)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#d5ff38] px-4 py-2 text-center text-sm font-extrabold text-[#151a06] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d5ff38] disabled:cursor-not-allowed disabled:opacity-60">
+                  {result ? <>Informe finalizado <Check aria-hidden="true" className="size-4 shrink-0" /></> : <>{loading ? "Revisando…" : "Revisar mi web"} <ArrowRight aria-hidden="true" className="size-4 shrink-0" /></>}
                 </button>
                 <button type="button" disabled={loading} className={`justify-self-start ${linkClass}`}
                   onClick={() => { setNoSite(true); setError(""); setLeadNotice(""); setResult(null); track("seo_diagnostic_started", "without_site"); track("seo_diagnostic_result", "without_site"); }}>
