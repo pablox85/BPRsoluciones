@@ -1,11 +1,41 @@
+import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { diagnoseSeo, InvalidDiagnosticUrl, normalizeDiagnosticUrl } from "@/lib/seo/diagnostic";
 
 export const runtime = "nodejs";
 export const maxDuration = 12;
 
+// Preview safeguard: bounded per-instance budgets, separate from the Contacto WAF rule.
+const MAX_PER_IP = 6;
+const MAX_PER_INSTANCE = 60;
+const MAX_IN_FLIGHT = 4;
+let windowStart = Date.now();
+let totalScans = 0;
+let inFlight = 0;
+const scansByIp = new Map<string, number>();
+
+function canStartScan(request: Request) {
+  const now = Date.now();
+  if (now - windowStart >= 60_000) {
+    windowStart = now;
+    totalScans = 0;
+    scansByIp.clear();
+  }
+  if (inFlight >= MAX_IN_FLIGHT || totalScans >= MAX_PER_INSTANCE) return false;
+  const hint = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  const key = hint && isIP(hint) ? hint : "unknown";
+  const count = scansByIp.get(key) ?? 0;
+  if (count >= MAX_PER_IP) return false;
+  scansByIp.set(key, count + 1);
+  totalScans++;
+  inFlight++;
+  return true;
+}
+
 function json(value: unknown, status = 200) {
-  return NextResponse.json(value, { status, headers: { "Cache-Control": "no-store" } });
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  if (status === 429) headers.set("Retry-After", "60");
+  return NextResponse.json(value, { status, headers });
 }
 
 async function limitedBody(request: Request) {
@@ -53,8 +83,15 @@ export async function POST(request: NextRequest) {
   }
   try {
     const url = normalizeDiagnosticUrl(input);
-    const result = await diagnoseSeo(url, AbortSignal.any([request.signal, AbortSignal.timeout(7_000)]));
-    return json(result);
+    if (!canStartScan(request)) {
+      return json({ error: "El diagnóstico está ocupado. Volvé a intentar en un minuto." }, 429);
+    }
+    try {
+      const result = await diagnoseSeo(url, AbortSignal.any([request.signal, AbortSignal.timeout(7_000)]));
+      return json(result);
+    } finally {
+      inFlight--;
+    }
   } catch (error) {
     if (error instanceof InvalidDiagnosticUrl) {
       return json({ error: "Ingresá una dirección web pública con HTTPS. No se admiten enlaces privados." }, 400);
