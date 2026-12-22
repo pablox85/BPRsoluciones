@@ -32,7 +32,7 @@ function DiagnosticLauncher() {
         type="button"
         aria-haspopup="dialog"
         aria-controls="floating-seo-dialog"
-        className={`fixed touch-none select-none bottom-[max(20%,calc(env(safe-area-inset-bottom)_+_1rem))] left-[max(1rem,env(safe-area-inset-left))] z-50 inline-flex min-h-11 max-w-[calc(100vw-5.5rem)] items-center gap-2 rounded-full border border-[#d5ff38] bg-[#d5ff38] px-4 py-2.5 text-sm font-extrabold text-[#151a06] shadow-[0_6px_24px_rgba(213,255,56,0.28),0_4px_16px_rgba(0,0,0,0.4)] hover:bg-white hover:border-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d5ff38] ${drag.dragging ? "cursor-grabbing transition-none" : "cursor-grab transition-[left,top,background-color,box-shadow] duration-300 motion-reduce:transition-none"}`}
+        className={`fixed touch-none select-none bottom-[max(20%,calc(env(safe-area-inset-bottom)_+_1rem))] left-[max(1rem,env(safe-area-inset-left))] z-50 inline-flex min-h-11 max-w-[calc(100vw-5.5rem)] items-center gap-2 rounded-full border border-[#d5ff38]/70 bg-[#151a06] px-4 py-2.5 text-sm font-extrabold text-[#d5ff38] shadow-[0_5px_30px_rgba(0,0,0,0.45)] hover:bg-[#d5ff38] hover:text-[#151a06] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d5ff38] ${drag.dragging ? "cursor-grabbing transition-none" : "cursor-grab transition-[left,top,background-color,box-shadow] duration-300 motion-reduce:transition-none"}`}
         data-floating-seo
         style={drag.style}
         onPointerDown={drag.pointerDown}

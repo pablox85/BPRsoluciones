@@ -28,7 +28,7 @@ try {
     const initial = await launch.boundingBox();
     const whatsapp = await wa.boundingBox();
     assert(initial.x + initial.width < whatsapp.x);
-    assert.equal(await launch.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(213, 255, 56)");
+    assert.equal(await launch.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(21, 26, 6)");
     const start = { x: initial.x + initial.width / 2, y: initial.y + initial.height / 2 };
     if (width < 500) {
       const cdp = await page.context().newCDPSession(page);
