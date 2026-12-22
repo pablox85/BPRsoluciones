@@ -7,6 +7,8 @@ import { PageContent } from "@/components/animations/PageContent";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { DiagnosticProvider } from "@/components/seo/DiagnosticProvider";
+import { FloatingSeoDiagnostic } from "@/components/ui/FloatingSeoDiagnostic";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
 import { SEOJsonLd } from "@/components/seo/SEOJsonLd";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -40,11 +42,14 @@ export default function RootLayout({
       <body
         className={`${manrope.variable} ${spaceGrotesk.variable} antialiased`}
       >
-        <div className="site-shell">
-          <Header showDiagnostic={process.env.VERCEL_ENV !== "production"} />
-          <PageContent>{children}</PageContent>
-          <Footer />
-        </div>
+        <DiagnosticProvider>
+          <div className="site-shell">
+            <Header showDiagnostic={process.env.VERCEL_ENV !== "production"} />
+            <PageContent>{children}</PageContent>
+            <Footer />
+          </div>
+          {process.env.VERCEL_ENV !== "production" && <FloatingSeoDiagnostic />}
+        </DiagnosticProvider>
         <FloatingWhatsApp />
         <MotionPreload />
         <ScrollReveal />

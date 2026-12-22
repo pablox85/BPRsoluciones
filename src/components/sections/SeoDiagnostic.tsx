@@ -1,20 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import posthog from "posthog-js";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, ArrowUpRight, Check, ScanLine, SearchCheck } from "lucide-react";
-import type { SeoDiagnosis } from "@/lib/seo/diagnostic";
+import { trackDiagnostic as track, useDiagnostic } from "@/components/seo/DiagnosticProvider";
 import { scoreSeo } from "@/lib/seo/diagnostic-score";
 
 const inputClass = "min-h-11 w-full min-w-0 rounded-xl border border-white/20 bg-black/25 px-3 text-base text-white";
 const buttonClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-neon-mint px-4 py-2 text-center text-sm font-bold text-ink-950 transition hover:bg-white disabled:opacity-60";
 const linkClass = "min-h-11 rounded-xl px-3 py-2 text-sm font-semibold text-zinc-200 underline underline-offset-4 hover:text-neon-mint";
-
-function track(event: "seo_diagnostic_started" | "seo_diagnostic_result" | "seo_diagnostic_review_clicked", path: "with_site" | "without_site") {
-  if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
-    posthog.capture(event, { placement: "seo_diagnostic", diagnosis_path: path });
-  }
-}
 
 function ResultCheck({ label, score, status, detail, value }: {
   label: string; score: number; status: string; detail: string; value?: string | null;
@@ -37,61 +30,26 @@ function ResultCheck({ label, score, status, detail, value }: {
 }
 
 export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
-  const [url, setUrl] = useState("");
-  const [email, setEmail] = useState("");
-  const [leadNotice, setLeadNotice] = useState("");
-  const [result, setResult] = useState<SeoDiagnosis | null>(null);
+  const { url, email, leadNotice, result, loading, error, changeUrl, changeEmail, clearResult, diagnose: runDiagnosis } = useDiagnostic();
   const [noSite, setNoSite] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
   const [goal, setGoal] = useState("");
   const assessment = result ? scoreSeo(result) : null;
 
-  async function diagnose(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const contactEmail = email.trim();
-    if (loading || result || !url.trim() || !contactEmail) return;
-    setLoading(true);
-    setResult(null);
-    setError("");
-    setLeadNotice("");
-    track("seo_diagnostic_started", "with_site");
-    try {
-      const response = await fetch("/api/diagnostico-seo", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, email: contactEmail }),
-        signal: AbortSignal.timeout(12_000),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setError(typeof data.error === "string" ? data.error : "No pudimos revisar esa página.");
-        return;
-      }
-      const diagnosis = data as SeoDiagnosis;
-      setResult(diagnosis);
-      track("seo_diagnostic_result", "with_site");
+  useEffect(() => {
+    if (!result || window.location.hash !== "#resultado-diagnostico-seo") return;
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById("resultado-diagnostico-seo");
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [result]);
 
-      // The on-screen result never waits for the email. The contact endpoint
-      // uses the existing rate limit and sends only to the configured BPR inbox.
-      try {
-        const delivery = await fetch("/api/contact", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ source: "seo_diagnostic", email: contactEmail, reviewedHost: diagnosis.host, diagnosis }),
-          keepalive: true,
-        });
-        if (!delivery.ok) throw new Error("Contact notification not accepted");
-      } catch {
-        setLeadNotice("El diagnóstico está listo, pero no pudimos avisarle a BPR por correo. Si querés seguimiento, escribinos por WhatsApp.");
-      }
-    } catch {
-      setError("No pudimos revisar la página ahora. Volvé a intentar en unos minutos.");
-    } finally {
-      setLoading(false);
-    }
+  function diagnose(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void runDiagnosis();
   }
 
   function openReview(event: FormEvent<HTMLFormElement>) {
@@ -144,21 +102,13 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
                 <label htmlFor="diagnostic-url" className="text-sm font-semibold text-white">Dirección pública de tu web</label>
                 <div className="grid min-w-0 gap-2">
                   <input id="diagnostic-url" type="text" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={1000}
-                    value={url} readOnly={loading} onChange={(event) => {
-                      const next = event.target.value;
-                      if (next.trim() !== url.trim()) {
-                        setResult(null);
-                        setLeadNotice("");
-                        setError("");
-                      }
-                      setUrl(next);
-                    }}
+                    value={url} readOnly={loading} onChange={(event) => changeUrl(event.target.value)}
                     placeholder="ejemplo.uy" aria-describedby="diagnostic-url-help" className={inputClass} />
                 </div>
                 <p id="diagnostic-url-help" className="text-xs text-zinc-400">Usá una página HTTPS sin iniciar sesión. No pegues enlaces privados.</p>
                 <label htmlFor="diagnostic-email" className="mt-2 text-sm font-semibold text-white">Tu correo electrónico <span className="text-xs font-normal text-zinc-400">(obligatorio)</span></label>
                 <input id="diagnostic-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
-                  required maxLength={254} value={email} readOnly={loading} onChange={(event) => setEmail(event.target.value)}
+                  required maxLength={254} value={email} readOnly={loading} onChange={(event) => changeEmail(event.target.value)}
                   placeholder="tu@empresa.uy" aria-describedby="diagnostic-email-help" data-clarity-mask="true"
                   className={`${inputClass} ph-no-capture ph-mask`} />
                 <p id="diagnostic-email-help" className="text-xs leading-relaxed text-zinc-400">
@@ -168,7 +118,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
                   {result ? <>Informe finalizado <Check aria-hidden="true" className="size-4 shrink-0" /></> : <>{loading ? "Revisando…" : "Revisar mi web"} <ArrowRight aria-hidden="true" className="size-4 shrink-0" /></>}
                 </button>
                 <button type="button" disabled={loading} className={`justify-self-start ${linkClass}`}
-                  onClick={() => { setNoSite(true); setError(""); setLeadNotice(""); setResult(null); track("seo_diagnostic_started", "without_site"); track("seo_diagnostic_result", "without_site"); }}>
+                  onClick={() => { setNoSite(true); clearResult(); track("seo_diagnostic_started", "without_site"); track("seo_diagnostic_result", "without_site"); }}>
                   Todavía no tengo web
                 </button>
               </form>
@@ -190,7 +140,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
 
             {result && assessment && (
               <div className="mt-5 min-w-0" aria-live="polite">
-                <h3 className="text-lg font-semibold text-white [overflow-wrap:anywhere]">Resultado para {result.host}</h3>
+                <h3 id="resultado-diagnostico-seo" tabIndex={-1} className="scroll-mt-32 text-lg font-semibold text-white [overflow-wrap:anywhere]">Resultado para {result.host}</h3>
                 <div className="mt-3 flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-[#d5ff38]/[0.45] bg-[#d5ff38]/[0.08] p-4 sm:p-6">
                   <p className="font-heading text-5xl font-black leading-none tracking-tight tabular-nums text-[#d5ff38] sm:text-7xl">{assessment.score}<span className="text-xl">/10</span></p>
                   <div className="min-w-0 flex-1 basis-44">
