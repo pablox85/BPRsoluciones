@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { navLinks } from "@/config/site";
 import { Logo } from "@/components/ui/Logo";
 
@@ -201,7 +201,7 @@ export function Header({ showDiagnostic = false }: { showDiagnostic?: boolean })
           </button>
         </div>
         <nav aria-label="Principal" className="grid min-w-0 gap-2 pt-3">
-          {menuLinks.map((link) => {
+          {menuLinks.map((link, index) => {
             const isActive =
               pathname === link.href ||
               (link.href !== "/" && pathname.startsWith(`${link.href}/`));
@@ -212,7 +212,8 @@ export function Header({ showDiagnostic = false }: { showDiagnostic?: boolean })
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => menuDialogRef.current?.close()}
-                className={`flex min-h-11 min-w-0 items-center break-words rounded-xl border px-3 text-sm font-semibold transition-colors motion-reduce:transition-none ${
+                style={{ "--mobile-menu-delay": `${Math.min(index, 9) * 38}ms` } as CSSProperties}
+                className={`mobile-menu-link flex min-h-11 min-w-0 items-center break-words rounded-xl border px-3 text-sm font-semibold transition-colors motion-reduce:transition-none ${
                   link.href === "/contacto"
                     ? "border-neon-mint/45 bg-neon-mint text-ink-950 hover:bg-white"
                     : isActive
