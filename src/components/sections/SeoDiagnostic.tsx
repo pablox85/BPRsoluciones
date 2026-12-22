@@ -98,10 +98,10 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
     event.preventDefault();
     const next = new URL(whatsappUrl);
     next.searchParams.set("text", [
-      "Hola, hice el diagnóstico SEO de BPR y quiero una revisión.",
+      noSite ? "Hola, quiero crear mi web con BPR Soluciones." : "Hola, hice el diagnóstico SEO de BPR y quiero una revisión.",
       name.trim() ? `Nombre: ${name.trim()}` : "",
       business.trim() ? `Negocio: ${business.trim()}` : "",
-      goal.trim() ? `Quiero mejorar: ${goal.trim()}` : "",
+      goal.trim() ? `${noSite ? "Objetivo de mi web" : "Quiero mejorar"}: ${goal.trim()}` : "",
       noSite ? "Todavía no tengo web propia." : result ? `Sitio revisado: ${result.host}` : "",
       result && assessment ? `Nota preliminar: ${assessment.score}/10. Señal de indexación: ${assessment.indexation.score}/10; título: ${assessment.title.score}/10; descripción: ${assessment.description.score}/10.` : "",
     ].filter(Boolean).join("\n"));
@@ -212,7 +212,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
 
             {(result || noSite || error) && (
               <form onSubmit={openReview} className="mt-5 grid min-w-0 gap-3 border-t border-white/10 pt-4">
-                <h3 className="font-semibold text-white">¿Querés que BPR lo mire con vos?</h3>
+                <h3 className="font-semibold text-white">{noSite ? "¿Querés que te ayudemos a crear tu web?" : "¿Querés que BPR lo mire con vos?"}</h3>
                 <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                   <label className="grid min-w-0 gap-1 text-sm text-zinc-200">Tu nombre (opcional)
                     <input className={inputClass} maxLength={80} autoComplete="given-name" value={name} onChange={(event) => setName(event.target.value)} />
@@ -221,10 +221,10 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
                     <input className={inputClass} maxLength={100} autoComplete="off" value={business} onChange={(event) => setBusiness(event.target.value)} />
                   </label>
                 </div>
-                <label className="grid min-w-0 gap-1 text-sm text-zinc-200">¿Qué querés mejorar? (opcional)
+                <label className="grid min-w-0 gap-1 text-sm text-zinc-200">{noSite ? "¿Qué te gustaría lograr con tu web?" : "¿Qué querés mejorar?"} (opcional)
                   <input className={inputClass} maxLength={160} value={goal} onChange={(event) => setGoal(event.target.value)} />
                 </label>
-                <button type="submit" className={`w-full sm:w-fit ${buttonClass}`}>Pedir revisión por WhatsApp <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></button>
+                <button type="submit" className={`w-full sm:w-fit ${buttonClass}`}>{noSite ? "Quiero crear mi web" : "Pedir revisión por WhatsApp"} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></button>
                 <p className="text-xs leading-relaxed text-zinc-400">Estos campos se agregan al borrador. El mensaje de WhatsApp solo se envía si vos lo mandás.</p>
               </form>
             )}

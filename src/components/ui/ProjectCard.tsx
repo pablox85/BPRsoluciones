@@ -15,7 +15,7 @@ type ProjectCardProps = {
   backDescriptionNoWrapDesktop?: boolean;
   backDescription2?: string;
   highlightBackDescription2?: boolean;
-  caseStudies?: { href: string; label: string }[];
+  caseStudies?: { href: string; label: string; image?: string; outcome?: string }[];
   companyLinks?: {
     href: string;
     linkLabel: string;
@@ -106,6 +106,8 @@ export function ProjectCard({
       }
     };
   }, []);
+  const hasCases = Boolean(caseStudies?.length);
+  const facePosition = hasCases ? "relative [grid-area:1/1]" : "absolute inset-0";
   const projectLink = href ? (
     <a
       href={href}
@@ -144,7 +146,7 @@ export function ProjectCard({
         </span>
       </button>
       <div
-        className={`pointer-events-none relative z-20 min-h-[28rem] transform-gpu sm:min-h-[24rem] lg:min-h-[30rem] xl:min-h-[24rem] [transform-style:preserve-3d] ${
+        className={`pointer-events-none relative z-20 min-h-[28rem] transform-gpu sm:min-h-[24rem] lg:min-h-[30rem] xl:min-h-[24rem] [transform-style:preserve-3d] ${hasCases ? "grid" : ""} ${
           hasFlipped
             ? isFlipped
               ? "project-card-flip-open"
@@ -156,46 +158,54 @@ export function ProjectCard({
       >
         <div
           aria-hidden={isFlipped}
-          className="absolute inset-0 overflow-hidden rounded-3xl border border-white/10 bg-ink-900/70 shadow-card transition group-hover:-translate-y-1 group-hover:border-neon-cyan/35 [backface-visibility:hidden]"
+          className={`${facePosition} min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-ink-900/70 shadow-card transition group-hover:-translate-y-1 group-hover:border-neon-cyan/35 [backface-visibility:hidden]`}
         >
           <div
-            className={`flex h-1/4 items-end bg-gradient-to-br ${accent} p-6`}
+            className={`flex ${hasCases ? "min-h-16" : "h-1/4"} items-end bg-gradient-to-br ${accent} p-4 sm:p-6`}
           >
             <span className="rounded-full border border-white/15 bg-ink-950/50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-neon-mint">
               {category}
             </span>
           </div>
-          <div className="p-6">
+          <div className={hasCases ? "p-4 sm:p-5" : "p-6"}>
             <h2 className="font-heading text-2xl font-semibold tracking-tight text-white">
               {title}
             </h2>
             <p className="mt-3 text-sm leading-6 text-zinc-400">
               {description}
             </p>
-            <span className="mt-6 inline-flex text-sm font-semibold text-neon-mint">
+            {!hasCases && <span className="mt-6 inline-flex text-sm font-semibold text-neon-mint">
               Hacé clic para saber más
-            </span>
+            </span>}
             {caseStudies && caseStudies.length > 0 && (
-              <ul aria-label="Casos de diseño web" className="mt-2">
-                {caseStudies.map(({ href, label }) => (
-                  <li key={href}>
+              <ul aria-label="Casos de diseño web" className="mt-4 grid gap-3">
+                {caseStudies.map(({ href, label, image, outcome }) => (
+                  <li key={href} className="min-w-0">
                     <Link
                       href={href}
+                      aria-label={label}
                       tabIndex={isFlipped ? -1 : undefined}
-                      className={`inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-neon-mint underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint ${isFlipped ? "pointer-events-none" : "pointer-events-auto"}`}
+                      className={`flex min-h-20 min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-ink-950/45 p-2 hover:border-neon-mint/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-mint ${isFlipped ? "pointer-events-none" : "pointer-events-auto"}`}
                     >
-                      {label}
+                      {image && <span className="relative aspect-[4/3] w-[28%] max-w-28 shrink-0 overflow-hidden rounded-md">
+                        <Image src={image} alt="" fill sizes="112px" className="object-cover object-top" />
+                      </span>}
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-neon-mint underline underline-offset-4">{label}</span>
+                        {outcome && <span className="mt-1 block text-xs leading-5 text-zinc-300">{outcome}</span>}
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
+            {hasCases && <span className="mt-4 inline-flex text-sm font-semibold text-neon-mint">Ver más detalles de los proyectos</span>}
           </div>
         </div>
 
         <div
           aria-hidden={!isFlipped}
-          className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-neon-mint/35 bg-[linear-gradient(145deg,rgba(7,44,43,0.96),rgba(8,18,23,0.98))] p-6 shadow-glow [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          className={`${facePosition} flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-neon-mint/35 bg-[linear-gradient(145deg,rgba(7,44,43,0.96),rgba(8,18,23,0.98))] p-6 shadow-glow [backface-visibility:hidden] [transform:rotateY(180deg)]`}
         >
           <div>
             <span className="rounded-full border border-neon-mint/30 bg-neon-mint/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-neon-mint">
@@ -205,7 +215,7 @@ export function ProjectCard({
               {backTitle}
             </h2>
             <p
-              className={`mt-4 text-sm leading-6 text-zinc-300 ${highlightBackDescription ? answerHighlightStyle : ""} ${backDescriptionNoWrapDesktop ? "lg:whitespace-nowrap xl:text-[13px]" : ""}`}
+              className={`mt-4 text-sm leading-6 text-zinc-300 ${highlightBackDescription ? answerHighlightStyle : ""} ${backDescriptionNoWrapDesktop && !hasCases ? "lg:whitespace-nowrap xl:text-[13px]" : ""}`}
             >
               {backDescription}
               {linkInline && projectLink && <> {projectLink}</>}

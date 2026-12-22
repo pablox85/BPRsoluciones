@@ -27,10 +27,14 @@ const projects = [
       {
         href: "/proyectos/casa-protegida",
         label: "Caso Casa Protegida",
+        image: "/images/projects/casa-protegida-inicio.webp",
+        outcome: "Galería y presupuesto por WhatsApp.",
       },
       {
         href: "/proyectos/polarizados-del-este",
         label: "Caso Polarizados del Este",
+        image: "/images/screenpde02.png",
+        outcome: "Servicios por rubro y galería de trabajos.",
       },
     ],
     companyLinks: [

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { cardSurfaceClass } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Buttons";
+import { planHighlights } from "@/config/site";
 
 type ServiceCardProps = {
   name: string;
@@ -56,7 +57,7 @@ export function ServiceCard({
         type="button"
         aria-expanded={isOpen}
         aria-controls={`service-card-panel-${index}`}
-        aria-label={`Ver detalles del plan ${name}`}
+        aria-label={`${isOpen ? "Ocultar" : "Ver"} detalles del plan ${name}`}
         onClick={onToggle}
         className="flex min-h-20 min-w-0 w-full items-start justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neon-mint/70"
       >
@@ -76,7 +77,7 @@ export function ServiceCard({
         </div>
         <span className="mt-1 flex shrink-0 items-center gap-2">
           <span className="whitespace-nowrap text-xs font-semibold text-zinc-500">
-            Ver detalles
+            {isOpen ? "Ocultar" : "Ver detalles"}
           </span>
           <ChevronDown
             className={`size-5 shrink-0 text-zinc-500 transition ${
@@ -87,7 +88,18 @@ export function ServiceCard({
         </span>
       </button>
 
+      <ul aria-label={`Características principales de ${name}`} className="mt-4 grid gap-2 border-t border-white/10 pt-4 text-sm text-zinc-300">
+        {(planHighlights[name] ?? features.slice(0, 3)).map((highlight) => (
+          <li key={highlight} className="flex min-w-0 items-start gap-2">
+            <Check className="mt-0.5 size-4 shrink-0 text-neon-mint" aria-hidden="true" />
+            <span className="min-w-0">{highlight}</span>
+          </li>
+        ))}
+      </ul>
+
       <div
+        inert={!isOpen}
+        aria-hidden={!isOpen}
         id={`service-card-panel-${index}`}
         className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-out ${
           isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"

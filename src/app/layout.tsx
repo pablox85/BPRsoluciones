@@ -41,7 +41,7 @@ export default function RootLayout({
         className={`${manrope.variable} ${spaceGrotesk.variable} antialiased`}
       >
         <div className="site-shell">
-          <Header />
+          <Header showDiagnostic={process.env.VERCEL_ENV !== "production"} />
           <PageContent>{children}</PageContent>
           <Footer />
         </div>

@@ -36,7 +36,7 @@ const getWhatsAppInquiryUrl = (serviceName: string) => {
 export function ServicesSection({
   showDetailsLinks = false,
 }: ServicesSectionProps) {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openPlans, setOpenPlans] = useState<number[]>([]);
   const [revealed, setRevealed] = useState(false);
   const [animationSettled, setAnimationSettled] = useState(false);
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -110,28 +110,9 @@ export function ServicesSection({
 
     if (index < 0) return;
 
-    const frameId = window.requestAnimationFrame(() => setOpenIndex(index));
+    const frameId = window.requestAnimationFrame(() => setOpenPlans([index]));
 
     return () => window.cancelAnimationFrame(frameId);
-  }, []);
-
-  useEffect(() => {
-    const closeOnOutsidePointer = (event: PointerEvent) => {
-      const target = event.target;
-
-      if (
-        !(target instanceof Element) ||
-        !target.closest("[data-dropdown-card]")
-      ) {
-        setOpenIndex(null);
-      }
-    };
-
-    document.addEventListener("pointerdown", closeOnOutsidePointer);
-
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsidePointer);
-    };
   }, []);
 
   return (
@@ -151,11 +132,11 @@ export function ServicesSection({
             id={`plan-${homeServiceIds[service.name]}`}
             {...service}
             index={index}
-            isOpen={openIndex === index}
+            isOpen={openPlans.includes(index)}
             isRevealed={revealed}
             animationSettled={animationSettled}
             onToggle={() =>
-              setOpenIndex((current) => (current === index ? null : index))
+              setOpenPlans((current) => current.includes(index) ? current.filter((item) => item !== index) : [...current, index])
             }
             inquiryHref={getWhatsAppInquiryUrl(service.name)}
             detailsHref={

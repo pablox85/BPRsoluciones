@@ -31,6 +31,11 @@ export function HeroSection() {
             <Link href="/servicios" className={secondaryLink}>
               Ver planes web
             </Link>
+            {process.env.VERCEL_ENV !== "production" && (
+              <Link href="/#diagnostico-seo" className="inline-flex min-h-11 items-center rounded-full border border-[#d5ff38]/50 bg-[#d5ff38]/10 px-3 text-sm font-bold text-[#d5ff38] hover:bg-[#d5ff38] hover:text-[#151a06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d5ff38]">
+                Diagnóstico SEO gratis
+              </Link>
+            )}
           </div>
           <p className="mt-5 max-w-xl text-sm leading-6 text-zinc-400">
             Plan inicial desde USD 150. Si necesitás conectar herramientas o

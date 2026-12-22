@@ -153,7 +153,8 @@ export function ContactForm() {
           className={`scroll-reveal reveal-up ${cardSurfaceClass} p-5 sm:p-6`}
           style={{ "--stagger-delay": "120ms" } as CSSProperties}
         >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <p className="mb-4 text-sm text-zinc-400">Completá los campos marcados con *; el resto es opcional.</p>
+          <div className="grid min-w-0 gap-4 sm:grid-cols-2">
             <input
               aria-hidden="true"
               autoComplete="off"
@@ -163,7 +164,7 @@ export function ContactForm() {
               type="text"
             />
             <label className="grid gap-2 text-sm font-semibold text-zinc-200">
-              Nombre
+              Nombre *
               <input
                 className={inputClass}
                 name="name"
@@ -172,7 +173,7 @@ export function ContactForm() {
               />
             </label>
             <label className="grid gap-2 text-sm font-semibold text-zinc-200">
-              Empresa
+              Empresa (opcional)
               <input
                 className={inputClass}
                 name="company"
@@ -180,7 +181,7 @@ export function ContactForm() {
               />
             </label>
             <label className="grid gap-2 text-sm font-semibold text-zinc-200">
-              Email
+              Email *
               <input
                 className={inputClass}
                 type="email"
@@ -190,15 +191,14 @@ export function ContactForm() {
               />
             </label>
             <label className="grid gap-2 text-sm font-semibold text-zinc-200">
-              Teléfono
-              <input className={inputClass} name="phone" autoComplete="tel" />
+              Teléfono (opcional)
+              <input className={inputClass} name="phone" type="tel" autoComplete="tel" />
             </label>
             <label className="grid gap-2 text-sm font-semibold text-zinc-200 sm:col-span-2">
-              Servicio de interés
+              Servicio de interés (opcional)
               <select className={inputClass} name="service" defaultValue="">
-                <option value="" disabled>
-                  Seleccionar servicio
-                </option>
+                <option value="">Seleccionar servicio (opcional)</option>
+                <option value="Necesito orientación">No sé qué plan necesito</option>
                 {services.map((service) => (
                   <option key={service.name} value={service.name}>
                     {service.name}
@@ -207,7 +207,7 @@ export function ContactForm() {
               </select>
             </label>
             <label className="grid gap-2 text-sm font-semibold text-zinc-200 sm:col-span-2">
-              Mensaje
+              Mensaje *
               <textarea
                 className={`${inputClass} min-h-36 resize-y`}
                 name="message"

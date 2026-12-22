@@ -162,6 +162,15 @@ export const serviceDetails = [
   },
 ];
 
+// Short, comparable summaries derived from the full plan descriptions.
+export const planHighlights: Record<string, string[]> = {
+  Starter: ["Landing de una página", "SEO básico y contacto", "Hosting por un año"],
+  Business: ["Todo lo de Starter", "Web corporativa con secciones", "Medición y comportamiento"],
+  Premium: ["Todo lo de Business", "Automatización e integraciones", "Paneles y métricas"],
+  "A medida": ["Herramientas conectadas", "Paneles personalizados", "Automatización de procesos"],
+  "Soluciones a medida": ["Herramientas conectadas", "Paneles personalizados", "Automatización de procesos"],
+};
+
 export const differentiators = [
   {
     title: "SEO desde el inicio",

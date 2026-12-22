@@ -6,12 +6,15 @@ import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "r
 import { navLinks } from "@/config/site";
 import { Logo } from "@/components/ui/Logo";
 
-export function Header() {
+export function Header({ showDiagnostic = false }: { showDiagnostic?: boolean }) {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuDialogRef = useRef<HTMLDialogElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
+  const menuLinks = showDiagnostic
+    ? [...navLinks.slice(0, -1), { href: "/#diagnostico-seo", label: "Diagnóstico SEO" }, ...navLinks.slice(-1)]
+    : navLinks;
   const currentSection = navLinks.find(
     ({ href }) =>
       pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)),
@@ -41,7 +44,7 @@ export function Header() {
   }, [pathname]);
 
   useEffect(() => {
-    const desktopLayout = window.matchMedia("(min-width: 1024px)");
+    const desktopLayout = window.matchMedia("(min-width: 1280px)");
     const closeAtDesktop = (event: MediaQueryListEvent) => {
       if (event.matches) menuDialogRef.current?.close();
     };
@@ -76,73 +79,46 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 lg:px-8">
-      <div className="navbar-frame relative mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center justify-between gap-3 rounded-[1.35rem] border border-white/[0.1] bg-ink-950/80 px-3 shadow-[0_16px_45px_rgba(1,13,15,0.3),inset_0_1px_0_rgba(223,255,250,0.05)] backdrop-blur-2xl sm:px-5">
+      <div className="navbar-frame relative mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-2 rounded-[1.35rem] border border-white/[0.1] bg-ink-950/80 px-3 shadow-[0_16px_45px_rgba(1,13,15,0.3),inset_0_1px_0_rgba(223,255,250,0.05)] backdrop-blur-2xl sm:px-5">
         <svg
           aria-hidden="true"
           className="navbar-border-beam pointer-events-none absolute inset-0 size-full"
         >
           <rect pathLength="1000" />
         </svg>
-        <div className="shrink-0">
+        <div className="w-[clamp(5.75rem,24vw,10rem)] shrink-0 [&_img]:max-w-full xl:w-auto">
           <Logo />
         </div>
-        <button
-          type="button"
-          aria-controls="mobile-navigation-dialog"
-          aria-haspopup="dialog"
-          aria-expanded={isMenuOpen}
-          aria-label="Abrir menú"
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/10 text-zinc-200 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 lg:hidden"
-          onClick={openMenu}
-        >
-          <span aria-hidden="true" className="grid w-5 gap-1">
-            <span className="h-0.5 rounded-full bg-current" />
-            <span className="h-0.5 rounded-full bg-current" />
-            <span className="h-0.5 rounded-full bg-current" />
-          </span>
-        </button>
-        <nav
-          aria-label="Accesos destacados"
-          className="mobile-secondary-nav basis-full pb-2 pt-2 lg:hidden"
-        >
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              aria-controls="mobile-navigation-dialog"
-              aria-haspopup="dialog"
-              aria-expanded={isMenuOpen}
-              aria-label={
-                currentSection
-                  ? `Sección actual: ${currentSectionLabel}. Abrir menú`
-                  : "Abrir menú de secciones"
-              }
-              onClick={openMenu}
-              className={`flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-center text-xs font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 motion-reduce:transition-none ${
-                currentSection
-                  ? "border-neon-mint/55 bg-neon-mint/15 text-neon-mint hover:bg-neon-mint/20"
-                  : "border-white/15 bg-white/[0.04] text-zinc-200 hover:bg-white/[0.08]"
-              }`}
-            >
-              <span className="min-w-0 break-words">{currentSectionLabel}</span>
-              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-3 shrink-0">
-                <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <Link
-              href="/contacto"
-              aria-current={currentSection?.href === "/contacto" ? "page" : undefined}
-              className="flex min-h-9 min-w-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5 text-center text-xs font-semibold leading-tight text-zinc-300 transition-colors hover:border-neon-cyan/35 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 motion-reduce:transition-none"
-            >
-              Contacto
-            </Link>
-          </div>
+        <nav aria-label="Accesos destacados" className="flex min-w-0 flex-1 items-center gap-1.5 xl:hidden">
+          <button
+            type="button"
+            aria-controls="mobile-navigation-dialog"
+            aria-haspopup="dialog"
+            aria-expanded={isMenuOpen}
+            aria-label={currentSection ? `Sección actual: ${currentSectionLabel}. Abrir menú` : "Abrir menú"}
+            onClick={openMenu}
+            className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 text-center text-[0.7rem] font-semibold leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint sm:text-sm ${currentSection ? "border-neon-mint/55 bg-neon-mint/15 text-neon-mint" : "border-white/15 bg-white/[0.04] text-zinc-200"}`}
+          >
+            <span className="min-w-0 break-words">{currentSectionLabel}</span>
+            <span aria-hidden="true" className="grid w-4 shrink-0 gap-[3px]">
+              <span className="h-px rounded-full bg-current" />
+              <span className="h-px rounded-full bg-current" />
+              <span className="h-px rounded-full bg-current" />
+            </span>
+          </button>
+          <Link
+            href={pathname === "/contacto" ? "/" : "/contacto"}
+            className="flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] px-2 text-center text-[0.7rem] font-semibold text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint sm:px-3 sm:text-sm"
+          >
+            {pathname === "/contacto" ? "Inicio" : "Contacto"}
+          </Link>
         </nav>
         <nav
           id="main-navigation"
           aria-label="Principal"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-1 xl:flex"
         >
-          {navLinks.map((link) =>
+          {menuLinks.map((link) =>
             (() => {
               const isActive =
                 pathname === link.href ||
@@ -154,9 +130,9 @@ export function Header() {
                   key={link.href}
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`flex relative min-h-10 items-center justify-center whitespace-nowrap rounded-xl px-2 text-center text-[0.7rem] font-semibold transition duration-200 hover:-translate-y-1 hover:border-neon-cyan/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 lg:px-3 lg:text-sm ${
+                  className={`flex relative min-h-10 items-center justify-center whitespace-nowrap rounded-xl px-2 text-center text-[0.7rem] font-semibold transition duration-200 hover:-translate-y-1 hover:border-neon-cyan/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-mint focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 xl:px-2 xl:text-xs 2xl:px-3 2xl:text-sm ${
                     isContact
-                      ? "border border-neon-mint/45 bg-neon-mint px-3 text-ink-950 shadow-[0_0_24px_rgba(0,255,198,0.16),inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-white lg:px-4"
+                      ? "border border-neon-mint/45 bg-neon-mint px-3 text-ink-950 shadow-[0_0_24px_rgba(0,255,198,0.16),inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-white xl:px-3 2xl:px-4"
                       : isActive
                         ? "premium-surface border-neon-mint/35 bg-[linear-gradient(145deg,rgba(24,47,49,0.78),rgba(10,24,27,0.72))] text-white shadow-[inset_0_1px_0_rgba(223,255,250,0.035)] lg:border-neon-mint/35 lg:bg-white/[0.08] lg:shadow-[inset_0_0_0_1px_rgba(114,231,206,0.16)]"
                         : "border border-white/10 bg-[linear-gradient(145deg,rgba(24,47,49,0.62),rgba(10,24,27,0.56))] text-zinc-300 shadow-[inset_0_1px_0_rgba(223,255,250,0.035)] hover:bg-ink-850 hover:text-white lg:border-transparent lg:bg-transparent lg:shadow-none lg:hover:bg-white/[0.05]"
@@ -173,7 +149,7 @@ export function Header() {
         ref={menuDialogRef}
         id="mobile-navigation-dialog"
         aria-labelledby="mobile-navigation-title"
-        className="fixed inset-x-0 top-3 mx-auto mb-0 mt-0 box-border max-h-[calc(100dvh_-_1.5rem)] w-[calc(100dvw_-_1.5rem)] min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/15 bg-ink-950 p-3 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm lg:hidden"
+        className="fixed inset-x-0 top-3 mx-auto mb-0 mt-0 box-border max-h-[calc(100dvh_-_1.5rem)] w-[calc(100dvw_-_1.5rem)] min-w-0 max-w-lg overflow-y-auto overscroll-contain rounded-[1.35rem] border border-white/15 bg-ink-950 p-3 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm xl:hidden"
         onClose={() => {
           setIsMenuOpen(false);
           if (menuTriggerRef.current?.getClientRects().length) {
@@ -225,7 +201,7 @@ export function Header() {
           </button>
         </div>
         <nav aria-label="Principal" className="grid min-w-0 gap-2 pt-3">
-          {navLinks.map((link) => {
+          {menuLinks.map((link) => {
             const isActive =
               pathname === link.href ||
               (link.href !== "/" && pathname.startsWith(`${link.href}/`));

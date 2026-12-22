@@ -2,9 +2,9 @@
 
 import { ArrowUpRight, CheckCircle2, Clock3 } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties, MouseEvent } from "react";
-import { useEffect, useRef, useState } from "react";
-import { serviceDetails, siteConfig } from "@/config/site";
+import type { CSSProperties } from "react";
+import { useEffect, useState } from "react";
+import { planHighlights, serviceDetails, siteConfig } from "@/config/site";
 import { ButtonLink } from "@/components/ui/Buttons";
 import { cardSurfaceClass } from "@/components/ui/Card";
 import { Section, SectionHeader } from "@/components/ui/Section";
@@ -27,9 +27,8 @@ const homePlanIds: Record<string, string> = {
 };
 
 export function ServiceDetailsSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openPlans, setOpenPlans] = useState<number[]>([]);
   const [animationSettled, setAnimationSettled] = useState(false);
-  const pendingScrollRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setAnimationSettled(true), 900);
@@ -45,35 +44,13 @@ export function ServiceDetailsSection() {
 
     if (index < 0) return;
 
-    const frameId = window.requestAnimationFrame(() => setOpenIndex(index));
+    const frameId = window.requestAnimationFrame(() => setOpenPlans([index]));
 
     return () => window.cancelAnimationFrame(frameId);
   }, []);
 
-  useEffect(() => {
-    const card = pendingScrollRef.current;
-    if (!card) return;
-
-    const timeoutId = window.setTimeout(() => {
-      card.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-        block: "start",
-      });
-      pendingScrollRef.current = null;
-    }, 320);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [openIndex]);
-
-  const toggleService = (
-    index: number,
-    event: MouseEvent<HTMLButtonElement>,
-  ) => {
-    pendingScrollRef.current =
-      openIndex === index ? null : event.currentTarget.closest("article");
-    setOpenIndex((current) => (current === index ? null : index));
+  const toggleService = (index: number) => {
+    setOpenPlans((current) => current.includes(index) ? current.filter((item) => item !== index) : [...current, index]);
   };
 
   return (
@@ -103,7 +80,7 @@ export function ServiceDetailsSection() {
             className={`scroll-mt-28 ${cardSurfaceClass} p-0 transition hover:border-neon-cyan/30 hover:bg-ink-850 ${
               animationSettled ? "opacity-100" : "stagger-card is-visible"
             } ${
-              openIndex === index
+              openPlans.includes(index)
                 ? "border-neon-mint/45 shadow-glow"
                 : "border-white/10 hover:border-neon-mint/35"
             }`}
@@ -111,13 +88,13 @@ export function ServiceDetailsSection() {
           >
             <button
               type="button"
-              aria-expanded={openIndex === index}
+              aria-expanded={openPlans.includes(index)}
               aria-controls={`service-detail-${index}`}
-              onClick={(event) => toggleService(index, event)}
+              onClick={() => toggleService(index)}
               className="flex w-full flex-col gap-4 p-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neon-mint/70 sm:p-6"
             >
-              <div className="flex w-full items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-3">
+              <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-3">
                   <h2 className="font-heading text-2xl font-semibold text-white">
                     {service.name}
                   </h2>
@@ -132,7 +109,7 @@ export function ServiceDetailsSection() {
                   ) : null}
                 </div>
                 <span className="shrink-0 rounded-full border border-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-neon-cyan">
-                  {openIndex === index ? "Ocultar" : "Ver detalle"}
+                  {openPlans.includes(index) ? "Ocultar" : "Ver detalle"}
                 </span>
               </div>
               <p className="text-left text-base font-semibold leading-7 text-zinc-100">
@@ -140,10 +117,20 @@ export function ServiceDetailsSection() {
               </p>
             </button>
 
+            <ul aria-label={`Características principales de ${service.name}`} className="mx-5 mb-5 grid min-w-0 gap-2 rounded-xl border border-white/10 bg-ink-950/40 p-3 text-sm text-zinc-200 sm:mx-6 sm:grid-cols-3 sm:p-4">
+              {(planHighlights[service.name] ?? service.includes.slice(0, 3)).map((highlight) => (
+                <li key={highlight} className="flex min-w-0 items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-neon-mint" aria-hidden="true" />
+                  <span className="min-w-0">{highlight}</span>
+                </li>
+              ))}
+            </ul>
             <div
+              inert={!openPlans.includes(index)}
+              aria-hidden={!openPlans.includes(index)}
               id={`service-detail-${index}`}
               className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                openIndex === index
+                openPlans.includes(index)
                   ? "grid-rows-[1fr] opacity-100"
                   : "grid-rows-[0fr] opacity-0"
               }`}

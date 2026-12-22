@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/Buttons";
 import { siteConfig } from "@/config/site";
 
 type BlogArticleData = {
+  slug?: string;
   title: string;
   category: string;
   readingTime: string;
@@ -72,6 +73,16 @@ export function BlogArticle({ article }: { article: BlogArticleData }) {
         <p className="mt-5 max-w-3xl text-base leading-8 text-zinc-300 sm:text-lg">
           {article.lead}
         </p>
+      )}
+
+      {article.slug === "seo-score" && process.env.VERCEL_ENV !== "production" && (
+        <aside className="mt-6 rounded-2xl border border-[#d5ff38]/40 bg-[#d5ff38]/10 p-4 sm:p-5">
+          <p className="font-semibold text-white">¿Querés conocer la nota de tu web?</p>
+          <p className="mt-1 text-sm text-zinc-300">Hacé un chequeo básico del título, la descripción y la señal de indexación.</p>
+          <Link href="/#diagnostico-seo" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[#d5ff38] px-4 py-2 text-sm font-bold text-[#151a06] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d5ff38]">
+            Probar diagnóstico SEO gratis <ArrowUpRight className="ml-2 size-4" aria-hidden="true" />
+          </Link>
+        </aside>
       )}
 
       {article.comparison && (
