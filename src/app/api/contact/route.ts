@@ -127,7 +127,7 @@ export async function POST(request: Request) {
     // Google muestra las contraseñas de aplicación en grupos de cuatro.
     // Quitamos esos espacios para evitar un fallo de autenticación en Vercel.
     const pass = process.env.SMTP_PASS?.replace(/\s+/g, "");
-    const to = process.env.CONTACT_TO_EMAIL?.trim();
+    const to = (isSeoLead ? process.env.SEO_DIAGNOSTIC_TO_EMAIL : process.env.CONTACT_TO_EMAIL)?.trim();
 
     if (!host || !user || !pass || !to || !Number.isInteger(port) || port < 1 || port > 65535) {
       logContactOutcome(
