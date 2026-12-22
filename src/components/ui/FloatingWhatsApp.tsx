@@ -8,11 +8,10 @@ import { siteConfig } from "@/config/site";
 
 const BUTTON_SIZE = 56;
 const MARGIN = 16;
-const FOOTER_GAP = 0;
 const DEFAULT_BOTTOM_PERCENT = 20;
 const STORAGE_KEY = "bpr-whatsapp-position";
 const FLOATING_WHATSAPP_STYLE =
-  "floating-whatsapp fixed z-0 inline-flex isolate size-14 touch-none select-none items-center justify-center rounded-full border border-[#25D366]/80 bg-[#25D366] text-white shadow-[0_8px_30px_rgba(37,211,102,0.36)] hover:bg-[#32df78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/80";
+  "floating-whatsapp fixed z-[60] inline-flex isolate size-14 touch-none select-none items-center justify-center rounded-full border border-[#25D366]/80 bg-[#25D366] text-white shadow-[0_8px_30px_rgba(37,211,102,0.36)] hover:bg-[#32df78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/80";
 
 type Position = { x: number; y: number };
 type Side = "left" | "right";
@@ -69,8 +68,6 @@ const readSavedPosition = (): SavedPosition | null => {
 
 export function FloatingWhatsApp() {
   const [position, setPosition] = useState<Position | null>(null);
-  const [isFooterCoveringButtonArea, setIsFooterCoveringButtonArea] =
-    useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const safeAreaRef = useRef<SafeArea>({
     top: 0,
@@ -121,54 +118,13 @@ export function FloatingWhatsApp() {
       const bottom =
         (window.innerHeight * bottomPercent) / 100 + safeAreaRef.current.bottom;
 
-      const footer = document.querySelector("footer");
-      const footerRect = footer?.getBoundingClientRect();
-      const footerIsVisible =
-        footerRect &&
-        footerRect.top < window.innerHeight &&
-        footerRect.bottom > 0;
-      const footerSafeBottom = footerIsVisible
-        ? footerRect.top - BUTTON_SIZE - FOOTER_GAP
-        : bounds.bottom;
-
       return clampPosition(
         side === "left" ? bounds.left : bounds.right,
-        Math.min(window.innerHeight - BUTTON_SIZE - bottom, footerSafeBottom),
+        window.innerHeight - BUTTON_SIZE - bottom,
       );
     },
     [clampPosition, getBounds],
   );
-
-  const readFooterCoverage = useCallback(() => {
-    const footerRect = document
-      .querySelector("footer")
-      ?.getBoundingClientRect();
-    return Boolean(
-      footerRect &&
-      footerRect.top < BUTTON_SIZE + FOOTER_GAP &&
-      footerRect.bottom > 0,
-    );
-  }, []);
-
-  const overlapsHeroCta = useCallback((buttonPosition: Position) => {
-    const ctaRect = document
-      .querySelector("[data-hero-cta]")
-      ?.getBoundingClientRect();
-
-    if (!ctaRect) return false;
-
-    return (
-      buttonPosition.x < ctaRect.right &&
-      buttonPosition.x + BUTTON_SIZE > ctaRect.left &&
-      buttonPosition.y < ctaRect.bottom &&
-      buttonPosition.y + BUTTON_SIZE > ctaRect.top
-    );
-  }, []);
-
-  const isOverlappingHeroCta =
-    typeof document !== "undefined" && position
-      ? overlapsHeroCta(position)
-      : false;
 
   const savePosition = (side: Side, bottomPercent: number) => {
     try {
@@ -188,7 +144,6 @@ export function FloatingWhatsApp() {
       sideRef.current = savedPosition?.side ?? "right";
       bottomPercentRef.current =
         savedPosition?.bottomPercent ?? DEFAULT_BOTTOM_PERCENT;
-      setIsFooterCoveringButtonArea(readFooterCoverage());
       setPosition(
         getPositionForSide(sideRef.current, bottomPercentRef.current),
       );
@@ -197,26 +152,11 @@ export function FloatingWhatsApp() {
     const frameId = window.requestAnimationFrame(initialize);
 
     return () => window.cancelAnimationFrame(frameId);
-  }, [getPositionForSide, readFooterCoverage]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsFooterCoveringButtonArea(readFooterCoverage());
-      setPosition((current) =>
-        current
-          ? getPositionForSide(sideRef.current, bottomPercentRef.current)
-          : current,
-      );
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [getPositionForSide, readFooterCoverage]);
+  }, [getPositionForSide]);
 
   useEffect(() => {
     const handleResize = () => {
       safeAreaRef.current = readSafeArea();
-      setIsFooterCoveringButtonArea(readFooterCoverage());
       setPosition((current) =>
         current
           ? getPositionForSide(sideRef.current, bottomPercentRef.current)
@@ -231,7 +171,7 @@ export function FloatingWhatsApp() {
       window.removeEventListener("resize", handleResize);
       window.visualViewport?.removeEventListener("resize", handleResize);
     };
-  }, [getPositionForSide, readFooterCoverage]);
+  }, [getPositionForSide]);
 
   const finishDrag = (element: HTMLAnchorElement) => {
     if (!drag.current.active) return;
@@ -339,7 +279,7 @@ export function FloatingWhatsApp() {
         }
       }}
       data-floating-whatsapp
-      className={`${FLOATING_WHATSAPP_STYLE} ${isFooterCoveringButtonArea || isOverlappingHeroCta ? "pointer-events-none opacity-0" : ""} ${
+      className={`${FLOATING_WHATSAPP_STYLE} ${
         isDragging
           ? "transition-none"
           : "transition-[left,top,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
