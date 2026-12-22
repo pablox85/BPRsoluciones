@@ -23,7 +23,32 @@ try {
     await page.goto(base+"/servicios");
     const launch = page.getByRole("button",{name:"Diagnóstico SEO", exact:true});
     await launch.waitFor();
-    await launch.click();
+    const wa = page.locator("[data-floating-whatsapp]");
+    await wa.waitFor();
+    const initial = await launch.boundingBox();
+    const whatsapp = await wa.boundingBox();
+    assert(initial.x + initial.width < whatsapp.x);
+    assert.equal(await launch.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(213, 255, 56)");
+    const start = { x: initial.x + initial.width / 2, y: initial.y + initial.height / 2 };
+    if (width < 500) {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Input.dispatchTouchEvent", {type:"touchStart",touchPoints:[start]});
+      for (let i = 1; i <= 12; i++) await cdp.send("Input.dispatchTouchEvent", {type:"touchMove",touchPoints:[{x:start.x+(width-30-start.x)*i/12,y:start.y+(210-start.y)*i/12}]});
+      await cdp.send("Input.dispatchTouchEvent", {type:"touchEnd",touchPoints:[]});
+      await cdp.detach();
+    } else {
+      await page.mouse.move(start.x,start.y);
+      await page.mouse.down();
+      await page.mouse.move(width-30,210,{steps:12});
+      await page.mouse.up();
+    }
+    const snappedRight = () => {const box=document.querySelector("[data-floating-seo]").getBoundingClientRect();return Math.abs(innerWidth-box.right-16)<2&&box.top<280;};
+    await page.waitForFunction(snappedRight);
+    assert(!(await page.locator("#floating-seo-dialog").isVisible()));
+    await page.reload();
+    await launch.waitFor();
+    await page.waitForFunction(snappedRight);
+    if(width<500) await launch.tap(); else await launch.click();
     const dialog=page.locator("#floating-seo-dialog");
     await dialog.waitFor({state:"visible"});
     const bounds=await dialog.boundingBox();

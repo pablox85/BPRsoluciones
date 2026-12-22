@@ -4,12 +4,15 @@ import { useRef, type FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, ScanLine, X } from "lucide-react";
 import { useDiagnostic } from "@/components/seo/DiagnosticProvider";
+import { useDraggableDiagnostic } from "@/components/ui/useDraggableDiagnostic";
 
 const inputClass = "min-h-11 w-full min-w-0 rounded-xl border border-white/20 bg-black/25 px-3 text-base text-white focus-visible:outline-2 focus-visible:outline-[#d5ff38]";
 
 function DiagnosticLauncher() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const drag = useDraggableDiagnostic(buttonRef, () => { if (!dialogRef.current?.open) dialogRef.current?.showModal(); });
   const { url, email, result, loading, error, changeUrl, changeEmail, diagnose } = useDiagnostic();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -25,11 +28,19 @@ function DiagnosticLauncher() {
   return (
     <div data-clarity-mask="true" className="ph-no-capture ph-mask">
       <button
+        ref={buttonRef}
         type="button"
         aria-haspopup="dialog"
         aria-controls="floating-seo-dialog"
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] z-50 inline-flex min-h-11 max-w-[calc(100vw-5.5rem)] items-center gap-2 rounded-full border border-[#d5ff38]/70 bg-[#151a06] px-4 py-2.5 text-sm font-extrabold text-[#d5ff38] shadow-[0_5px_30px_rgba(0,0,0,0.45)] transition-colors hover:bg-[#d5ff38] hover:text-[#151a06] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d5ff38]"
-        onClick={() => { if (!dialogRef.current?.open) dialogRef.current?.showModal(); }}
+        className={`fixed touch-none select-none bottom-[max(20%,calc(env(safe-area-inset-bottom)_+_1rem))] left-[max(1rem,env(safe-area-inset-left))] z-50 inline-flex min-h-11 max-w-[calc(100vw-5.5rem)] items-center gap-2 rounded-full border border-[#d5ff38] bg-[#d5ff38] px-4 py-2.5 text-sm font-extrabold text-[#151a06] shadow-[0_6px_24px_rgba(213,255,56,0.28),0_4px_16px_rgba(0,0,0,0.4)] hover:bg-white hover:border-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d5ff38] ${drag.dragging ? "cursor-grabbing transition-none" : "cursor-grab transition-[left,top,background-color,box-shadow] duration-300 motion-reduce:transition-none"}`}
+        data-floating-seo
+        style={drag.style}
+        onPointerDown={drag.pointerDown}
+        onPointerMove={drag.pointerMove}
+        onPointerUp={drag.finish}
+        onPointerCancel={drag.finish}
+        onLostPointerCapture={drag.finish}
+        onClick={drag.activate}
       >
         <ScanLine className="size-5 shrink-0" aria-hidden="true" /> Diagnóstico SEO
       </button>
