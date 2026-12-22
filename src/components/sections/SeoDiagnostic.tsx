@@ -98,7 +98,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
     event.preventDefault();
     const next = new URL(whatsappUrl);
     next.searchParams.set("text", [
-      noSite ? "Hola, quiero crear mi web con BPR." : result ? "Hola, hice el diagnóstico SEO de BPR y quiero mejorar mi web." : "Hola, quiero consultarles por mi web.",
+      "Hola, hice el diagnóstico SEO de BPR y quiero una revisión.",
       name.trim() ? `Nombre: ${name.trim()}` : "",
       business.trim() ? `Negocio: ${business.trim()}` : "",
       goal.trim() ? `Quiero mejorar: ${goal.trim()}` : "",
@@ -157,7 +157,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
                   BPR recibe tu correo, el dominio y el resultado del diagnóstico para poder contactarte sobre esta consulta. El resultado aparece en pantalla.
                 </p>
                 <button type="submit" disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#d5ff38] px-4 py-2 text-center text-sm font-extrabold text-[#151a06] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d5ff38] disabled:opacity-60">
-                  {loading ? (result ? "Preparando seguimiento…" : "Revisando…") : result ? "Volver a analizar" : "Revisar mi web"} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                  {loading && !result ? "Revisando…" : "Revisar mi web"} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                 </button>
                 <button type="button" disabled={loading} className={`justify-self-start ${linkClass}`}
                   onClick={() => { setNoSite(true); setError(""); setLeadNotice(""); setResult(null); track("seo_diagnostic_started", "without_site"); track("seo_diagnostic_result", "without_site"); }}>
@@ -204,7 +204,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
 
             {(result || noSite || error) && (
               <form onSubmit={openReview} className="mt-5 grid min-w-0 gap-3 border-t border-white/10 pt-4">
-                <h3 className="font-semibold text-white">{noSite ? "¿Querés darle presencia online a tu negocio?" : result ? "¿Querés llevar tu web un paso más allá?" : "¿Querés que te ayudemos?"}</h3>
+                <h3 className="font-semibold text-white">¿Querés que BPR lo mire con vos?</h3>
                 <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                   <label className="grid min-w-0 gap-1 text-sm text-zinc-200">Tu nombre (opcional)
                     <input className={inputClass} maxLength={80} autoComplete="given-name" value={name} onChange={(event) => setName(event.target.value)} />
@@ -216,7 +216,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
                 <label className="grid min-w-0 gap-1 text-sm text-zinc-200">¿Qué querés mejorar? (opcional)
                   <input className={inputClass} maxLength={160} value={goal} onChange={(event) => setGoal(event.target.value)} />
                 </label>
-                <button type="submit" className={`w-full sm:w-fit ${buttonClass}`}>{noSite ? "Quiero crear mi web por WhatsApp" : result ? "Quiero mejorar mi web por WhatsApp" : "Consultar por WhatsApp"} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></button>
+                <button type="submit" className={`w-full sm:w-fit ${buttonClass}`}>Pedir revisión por WhatsApp <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></button>
                 <p className="text-xs leading-relaxed text-zinc-400">Estos campos se agregan al borrador. El mensaje de WhatsApp solo se envía si vos lo mandás.</p>
               </form>
             )}
