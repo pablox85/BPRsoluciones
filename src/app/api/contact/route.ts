@@ -88,6 +88,13 @@ export async function POST(request: Request) {
   try {
     validateContactRequest(request);
     const body = await readContactPayload(request);
+    const isSeoLead = body.source === "seo_diagnostic";
+    // Opens this specialized input in preview only. The regular contact path is unchanged.
+    if (isSeoLead && process.env.VERCEL_ENV === "production") {
+      return apiError("No disponible.", "FORM_UNAVAILABLE", 404, requestId);
+    }
+    const seoHost = typeof body.reviewedHost === "string" ? body.reviewedHost.trim().toLowerCase() : "";
+    const validSeoHost = seoHost.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(seoHost);
     const name = readText(body.name, 120).replace(/\s+/g, " ");
     const company = readText(body.company, 160);
     const email = typeof body.email === "string" ? body.email.trim() : "";
@@ -105,9 +112,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!name || !isSingleContactEmail(email) || !message) {
+    if (!isSingleContactEmail(email) || (isSeoLead ? !validSeoHost : !name || !message)) {
       return apiError(
-        "Completá tu nombre, un email válido y el mensaje.",
+        isSeoLead ? "Ingresá un correo y un dominio válidos." : "Completá tu nombre, un email válido y el mensaje.",
         "FORM_VALIDATION_FAILED",
         400,
         requestId,
@@ -163,8 +170,15 @@ export async function POST(request: Request) {
       from: `BPR Soluciones <${user}>`,
       to,
       replyTo: { name: "", address: email },
-      subject: `Nueva consulta web — ${name}`,
-      text: [
+      subject: isSeoLead ? "Nueva consulta del diagnóstico SEO de BPR" : `Nueva consulta web — ${name}`,
+      text: isSeoLead ? [
+        "Un visitante completó el diagnóstico SEO de BPR.",
+        "",
+        `Correo: ${email}`,
+        `Dominio revisado: ${seoHost}`,
+        "",
+        "Podés usar Responder para darle seguimiento a esta consulta.",
+      ].join("\n") : [
         "Nueva consulta desde bprsoluciones.",
         "",
         `Nombre: ${name}`,
@@ -180,6 +194,7 @@ export async function POST(request: Request) {
 
     logContactOutcome("Contact email sent", SeverityNumber.INFO, {
       "contact.outcome": "sent",
+      ...(isSeoLead ? { "contact.source": "seo_diagnostic" } : {}),
       "contact.has_selected_service": Boolean(service),
     });
 

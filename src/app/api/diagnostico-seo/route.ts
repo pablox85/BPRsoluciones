@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
+import { isSingleContactEmail } from "@/lib/contact/guard";
 import { diagnoseSeo, InvalidDiagnosticUrl, normalizeDiagnosticUrl } from "@/lib/seo/diagnostic";
 
 export const runtime = "nodejs";
@@ -55,7 +56,7 @@ async function limitedBody(request: Request) {
       }
       text += decoded.decode(value, { stream: true });
     }
-    return JSON.parse(text + decoded.decode()) as { url?: unknown } | null;
+    return JSON.parse(text + decoded.decode()) as { url?: unknown; email?: unknown } | null;
   } finally {
     reader.releaseLock();
   }
@@ -77,6 +78,9 @@ export async function POST(request: NextRequest) {
   try {
     const body = await limitedBody(request);
     if (!body || typeof body.url !== "string") throw new Error("URL required");
+    if (typeof body.email !== "string" || !isSingleContactEmail(body.email.trim())) {
+      return json({ error: "Ingresá un correo electrónico válido." }, 400);
+    }
     input = body.url;
   } catch {
     return json({ error: "Ingresá la dirección de una página pública." }, 400);

@@ -38,6 +38,8 @@ function ResultCheck({ label, score, status, detail, value }: {
 
 export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
   const [url, setUrl] = useState("");
+  const [email, setEmail] = useState("");
+  const [leadNotice, setLeadNotice] = useState("");
   const [result, setResult] = useState<SeoDiagnosis | null>(null);
   const [noSite, setNoSite] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -49,16 +51,18 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
 
   async function diagnose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading || !url.trim()) return;
+    const contactEmail = email.trim();
+    if (loading || !url.trim() || !contactEmail) return;
     setLoading(true);
     setResult(null);
     setError("");
+    setLeadNotice("");
     track("seo_diagnostic_started", "with_site");
     try {
       const response = await fetch("/api/diagnostico-seo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, email: contactEmail }),
         signal: AbortSignal.timeout(12_000),
       });
       const data = await response.json();
@@ -66,8 +70,23 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
         setError(typeof data.error === "string" ? data.error : "No pudimos revisar esa página.");
         return;
       }
-      setResult(data as SeoDiagnosis);
+      const diagnosis = data as SeoDiagnosis;
+      setResult(diagnosis);
       track("seo_diagnostic_result", "with_site");
+
+      // The on-screen result never waits for the email. The contact endpoint
+      // uses the existing rate limit and sends only to the configured BPR inbox.
+      try {
+        const delivery = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source: "seo_diagnostic", email: contactEmail, reviewedHost: diagnosis.host }),
+          keepalive: true,
+        });
+        if (!delivery.ok) throw new Error("Contact notification not accepted");
+      } catch {
+        setLeadNotice("El diagnóstico está listo, pero no pudimos avisarle a BPR por correo. Si querés seguimiento, escribinos por WhatsApp.");
+      }
     } catch {
       setError("No pudimos revisar la página ahora. Volvé a intentar en unos minutos.");
     } finally {
@@ -108,7 +127,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
               Tu web,<br />bajo la lupa.
             </h2>
             <p className="mt-5 max-w-sm text-sm font-semibold leading-relaxed text-[#29350d] sm:text-base">
-              Revisá cómo está preparada tu página para aparecer en Google. Sin registro y sin dejar tus datos.
+              Revisá cómo está preparada tu página para aparecer en Google. El resultado se muestra acá mismo.
             </p>
           </div>
           <div className="min-w-0 p-5 sm:p-8 lg:p-9">
@@ -123,17 +142,25 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
             {!noSite ? (
               <form onSubmit={diagnose} className="mt-6 grid min-w-0 gap-2.5" aria-busy={loading}>
                 <label htmlFor="diagnostic-url" className="text-sm font-semibold text-white">Dirección pública de tu web</label>
-                <div className="grid min-w-0 gap-2 xl:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="grid min-w-0 gap-2">
                   <input id="diagnostic-url" type="text" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={1000}
                     value={url} readOnly={loading} onChange={(event) => setUrl(event.target.value)}
                     placeholder="ejemplo.uy" aria-describedby="diagnostic-url-help" className={inputClass} />
-                  <button type="submit" disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#d5ff38] px-4 py-2 text-center text-sm font-extrabold text-[#151a06] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d5ff38] disabled:opacity-60">
-                    {loading ? "Revisando…" : "Revisar mi web"} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-                  </button>
                 </div>
                 <p id="diagnostic-url-help" className="text-xs text-zinc-400">Usá una página HTTPS sin iniciar sesión. No pegues enlaces privados.</p>
+                <label htmlFor="diagnostic-email" className="mt-2 text-sm font-semibold text-white">Tu correo electrónico <span className="text-xs font-normal text-zinc-400">(obligatorio)</span></label>
+                <input id="diagnostic-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
+                  required maxLength={254} value={email} readOnly={loading} onChange={(event) => setEmail(event.target.value)}
+                  placeholder="tu@empresa.uy" aria-describedby="diagnostic-email-help" data-clarity-mask="true"
+                  className={`${inputClass} ph-no-capture ph-mask`} />
+                <p id="diagnostic-email-help" className="text-xs leading-relaxed text-zinc-400">
+                  BPR recibe tu correo y el dominio revisado para poder contactarte sobre esta consulta. El resultado aparece en pantalla.
+                </p>
+                <button type="submit" disabled={loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#d5ff38] px-4 py-2 text-center text-sm font-extrabold text-[#151a06] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d5ff38] disabled:opacity-60">
+                  {loading && !result ? "Revisando…" : "Revisar mi web"} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                </button>
                 <button type="button" disabled={loading} className={`justify-self-start ${linkClass}`}
-                  onClick={() => { setNoSite(true); setError(""); setResult(null); track("seo_diagnostic_started", "without_site"); track("seo_diagnostic_result", "without_site"); }}>
+                  onClick={() => { setNoSite(true); setError(""); setLeadNotice(""); setResult(null); track("seo_diagnostic_started", "without_site"); track("seo_diagnostic_result", "without_site"); }}>
                   Todavía no tengo web
                 </button>
               </form>
@@ -149,7 +176,8 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
 
         {(loading || error || result || noSite) && (
           <div className="min-w-0 border-t border-white/10 px-5 pb-5 pt-3 sm:px-8 sm:pb-8 lg:px-10">
-            {loading && <p role="status" className="mt-2 text-sm text-zinc-300">Buscando los datos de la página…</p>}
+            {loading && !result && <p role="status" className="mt-2 text-sm text-zinc-300">Buscando los datos de la página…</p>}
+            {leadNotice && <p role="status" className="mt-3 rounded-lg border border-amber-200/30 p-3 text-sm text-amber-100">{leadNotice}</p>}
             {error && <p role="alert" className="mt-3 rounded-lg border border-amber-200/30 p-3 text-sm text-amber-100">{error}</p>}
 
             {result && assessment && (
@@ -189,7 +217,7 @@ export function SeoDiagnostic({ whatsappUrl }: { whatsappUrl: string }) {
                   <input className={inputClass} maxLength={160} value={goal} onChange={(event) => setGoal(event.target.value)} />
                 </label>
                 <button type="submit" className={`w-full sm:w-fit ${buttonClass}`}>Pedir revisión por WhatsApp <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></button>
-                <p className="text-xs leading-relaxed text-zinc-400">Estos datos se agregan al borrador para que BPR pueda responderte. Nada se envía hasta que vos mandes el mensaje en WhatsApp.</p>
+                <p className="text-xs leading-relaxed text-zinc-400">Estos campos se agregan al borrador. El mensaje de WhatsApp solo se envía si vos lo mandás.</p>
               </form>
             )}
           </div>
