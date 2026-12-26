@@ -9,6 +9,8 @@
 <title>Vértice Motors | Encontrá tu próximo auto</title>
 <link rel="stylesheet" href="/automotora-demo/style.css">
 <script defer src="/automotora-demo/app.js"></script>
+<script type="module" src="/automotora-demo/model-viewer.min.js"></script>
+<script defer src="/automotora-demo/hero.js"></script>
 </head>
 <body>
 <div class="loadbar" aria-hidden="true"></div>
@@ -16,7 +18,7 @@
 <header class="header" id="inicio">
   <div class="container nav">
     <a class="wordmark" href="#inicio" aria-label="Vértice Motors, inicio"><span class="brandmark" aria-hidden="true">V</span><span>VÉRTICE<span class="motors">MOTORS</span></span></a>
-    <button class="menu-toggle" type="button" aria-label="Abrir navegación" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+    <div class="mobile-controls"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Activar modo claro" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Claro</span></button><button class="menu-toggle" type="button" aria-label="Abrir navegación" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button></div>
     <nav id="nav-links" aria-label="Navegación principal">
       <a href="#inicio">Inicio</a><a href="#catalogo">Vehículos</a><a href="#servicios">Servicios</a><a href="#contacto">Contacto</a>
     </nav>
@@ -26,6 +28,14 @@
 <main>
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-image"></div><div class="hero-shade"></div>
+    <div class="hero-car" id="hero-car">
+      <model-viewer id="tesla-3d" src="/automotora-demo/assets/tesla-red.glb" alt="Modelo tridimensional interactivo de un Tesla Model 3 rojo" camera-controls disable-zoom disable-pan touch-action="pan-y" interaction-prompt="none" camera-orbit="40deg 79deg 6.8m" min-camera-orbit="auto 55deg auto" max-camera-orbit="auto 100deg auto" field-of-view="32deg" environment-image="neutral" exposure="1.05" shadow-intensity="0.9" shadow-softness="1" loading="eager"></model-viewer>
+      <div class="orbit-controls" aria-label="Controles de rotación del vehículo">
+        <button id="orbit-left" type="button" aria-label="Girar Tesla a la izquierda">↶</button>
+        <span>ARRASTRÁ PARA GIRAR · 360°</span>
+        <button id="orbit-right" type="button" aria-label="Girar Tesla a la derecha">↷</button>
+      </div>
+    </div>
     <div class="container hero-inner">
       <div class="hero-copy">
         <div class="eyebrow rise"><span class="signal"></span> INNOVACIÓN QUE SE SIENTE</div>
@@ -71,7 +81,7 @@
     <button data-inquiry="Hola, quiero conocer mejor los vehículos disponibles." type="button" class="button primary">Contactar por WhatsApp <span aria-hidden="true">↗</span></button>
   </section>
 </main>
-<footer><div class="container footer-inner"><a class="wordmark" href="#inicio"><span class="brandmark" aria-hidden="true">V</span><span>VÉRTICE<span class="motors">MOTORS</span></span></a><p>Vértice Motors es una marca ficticia. Catálogo, fotos y precios ilustrativos. Demo por BPR Soluciones.</p><a href="#inicio">Volver arriba ↑</a></div></footer>
+<footer><div class="container footer-inner"><a class="wordmark" href="#inicio"><span class="brandmark" aria-hidden="true">V</span><span>VÉRTICE<span class="motors">MOTORS</span></span></a><p>Vértice Motors es una marca ficticia. Catálogo, fotos y precios ilustrativos. Demo por BPR Soluciones.<br><span class="model-credit">Modelo 3D: <a href="https://sketchfab.com/3d-models/tesla-model-3-123c10f376ec4f18b93c73afc382808b" target="_blank" rel="noopener noreferrer">David_Holiday</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · pintura y vidrio adaptados.</span></p><a href="#inicio">Volver arriba ↑</a></div></footer>
 <dialog id="detail-dialog" class="detail" aria-labelledby="detail-title">
   <div class="dialog-head"><span>FICHA DEL VEHÍCULO</span><button type="button" class="close" data-close="detail-dialog" aria-label="Cerrar ficha">×</button></div>
   <div id="detail-content"></div>
