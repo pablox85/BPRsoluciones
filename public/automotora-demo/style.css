@@ -120,3 +120,11 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
  .header.is-scrolled .nav nav{top:calc(100% + 5px);border-radius:10px}
  html[data-theme=light] .header .nav nav{background:rgba(255,255,255,.96);border-color:#cdd7e8}html[data-theme=light] .menu-toggle{background:#edf2f9;border-color:#cdd7e8}html[data-theme=light] .menu-toggle span{background:#23354d}
 }
+
+/* Fuel labels are drawn above the moving photos and never inherit the light theme's dark text. */
+.vehicle-image .tag{z-index:3;color:#f6f8fb;background:#0c1018ed;border-color:#dce4f787}
+.vehicle-image .tag.electric{color:#b7d0ff;border-color:#75a5ffbd}
+.menu-toggle span{transform-origin:center;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease}
+.menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(4px) rotate(45deg)}
+.menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-4px) rotate(-45deg)}
+@media(prefers-reduced-motion:reduce){.menu-toggle span{transition:none}}

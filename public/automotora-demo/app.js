@@ -56,8 +56,21 @@ document.addEventListener('click',e=>{
 });
 for(const d of [detail,inquiry])d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
 const menu=document.querySelector('.menu-toggle'),nav=$('nav-links');
-menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));menu.setAttribute('aria-label',open?'Abrir navegación':'Cerrar navegación');nav.classList.toggle('open',!open);});
-nav.addEventListener('click',e=>{if(e.target.closest('a')){menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Abrir navegación');nav.classList.remove('open')}});
+const menuOpen=()=>menu.getAttribute('aria-expanded')==='true';
+function setMenu(open,{restoreFocus=false}={}){
+ menu.setAttribute('aria-expanded',String(open));
+ menu.setAttribute('aria-label',open?'Cerrar navegación':'Abrir navegación');
+ nav.classList.toggle('open',open);
+ if(restoreFocus)menu.focus();
+}
+menu.addEventListener('click',()=>setMenu(!menuOpen()));
+nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+document.addEventListener('pointerdown',e=>{
+ if(menuOpen()&&!menu.contains(e.target)&&!nav.contains(e.target))setMenu(false);
+},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen()){e.preventDefault();setMenu(false,{restoreFocus:true})}});
+const mobileNav=window.matchMedia('(max-width:800px)');
+mobileNav.addEventListener?.('change',()=>setMenu(false));
 function readHash(){const id=location.hash.match(/^#vehiculo\/([a-z0-9-]+)$/)?.[1];if(id)showDetail(cars.find(c=>c.id===id),false);else if(detail.open)detail.close();}
 window.addEventListener('hashchange',readHash);render();readHash();
 const featuredHeroButton=document.querySelector('.hero-actions [data-open="tesla-model-3"]');if(featuredHeroButton&&!cars.some(c=>c.id==='tesla-model-3'))featuredHeroButton.hidden=true;
