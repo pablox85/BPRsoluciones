@@ -165,3 +165,8 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
   html[data-theme=light] .header .nav nav>a{color:#182031}
  }
 }
+
+/* Improve separation of individual vehicle cards on the dark canvas. */
+html:not([data-theme="light"]) .vehicle{background:#151b24;border-color:#46546a;box-shadow:0 8px 24px #0005,inset 0 0 0 1px #ffffff06}
+html:not([data-theme="light"]) .vehicle:hover,html:not([data-theme="light"]) .vehicle:focus-within{border-color:#75a5ff;box-shadow:0 10px 30px #0007,0 0 0 1px #175dff30}
+html:not([data-theme="light"]) .vehicle .specs{border-color:#344151}
