@@ -37,3 +37,10 @@ html[data-theme=light] .hero-note,html[data-theme=light] .hero-note strong{color
 @keyframes rise{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:translateX(0)}}
 @media(min-width:641px) and (max-width:800px){.nav{gap:14px}.nav-contact{display:none}.nav nav{gap:15px}}
 @media(max-width:640px){.mobile-controls{margin-left:auto;order:2}.nav nav{order:3}.theme-toggle{width:44px;padding:7px}.theme-toggle span{display:none}html[data-theme=light] .nav nav{background:#fff;border-color:#cdd7e8}html[data-theme=light] .menu-toggle{background:#edf2f9;border-color:#cdd7e8}html[data-theme=light] .menu-toggle span{background:#23354d}html[data-theme=light] .hero-shade{background:linear-gradient(0deg,#f3f5f8 0%,#f3f5f8 46%,transparent 77%)}}
+
+/* Consistent visible disclosure in every vehicle image and the hero photo. */
+.image-watermark{position:absolute;right:10px;bottom:10px;z-index:2;font-size:clamp(10px,1.2vw,12px);font-weight:500;line-height:1.2;color:#fff;background:#080a0dbd;padding:5px 8px;border-radius:3px;letter-spacing:.015em;pointer-events:none;white-space:nowrap}
+.hero-watermark{right:max(16px,calc((100% - 1240px)/2));bottom:65px;font-size:11px;z-index:1}
+.detail-gallery .gallery-count{right:auto;left:10px;bottom:10px;border-radius:3px}
+.vehicle-image img,.detail-slide img{object-fit:contain;background:#202124}
+@media(max-width:640px){.hero-watermark{top:calc(100vw * .757 - 30px);bottom:auto;right:16px}}
