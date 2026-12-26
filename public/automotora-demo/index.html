@@ -9,7 +9,6 @@
 <title>Vértice Motors | Encontrá tu próximo auto</title>
 <link rel="stylesheet" href="/automotora-demo/style.css">
 <script defer src="/automotora-demo/app.js"></script>
-<script type="module" src="/automotora-demo/model-viewer.min.js"></script>
 <script defer src="/automotora-demo/hero.js"></script>
 </head>
 <body>
@@ -29,7 +28,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-image"></div><div class="hero-shade"></div>
     <div class="hero-car" id="hero-car">
-      <model-viewer id="tesla-3d" src="/automotora-demo/assets/tesla-red.glb" alt="Modelo tridimensional interactivo de un Tesla Model 3 rojo" camera-controls disable-zoom disable-pan touch-action="pan-y" interaction-prompt="none" camera-orbit="40deg 79deg 6.8m" min-camera-orbit="auto 55deg auto" max-camera-orbit="auto 100deg auto" field-of-view="32deg" environment-image="neutral" exposure="1.05" shadow-intensity="0.9" shadow-softness="1" loading="eager"></model-viewer>
+      <canvas id="tesla-3d" aria-label="Tesla Model 3 rojo en 3D. Arrastrá horizontalmente para girar." role="img" tabindex="0"></canvas>
       <div class="orbit-controls" aria-label="Controles de rotación del vehículo">
         <button id="orbit-left" type="button" aria-label="Girar Tesla a la izquierda">↶</button>
         <span>ARRASTRÁ PARA GIRAR · 360°</span>
