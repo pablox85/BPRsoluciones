@@ -104,3 +104,19 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
 
 .view-all{display:flex;justify-content:center;margin-top:28px}.view-all[hidden]{display:none!important}.view-all .button{min-width:min(100%,260px)}
 @media(max-width:640px){.view-all .button{width:100%}.results>span{max-width:48%;overflow-wrap:anywhere}}
+
+/* Five navigation entries: keep the menu comfortably spaced at intermediate sizes. */
+@media(min-width:801px) and (max-width:1100px){.nav-contact{display:none}.nav nav{gap:17px}.nav{gap:16px}}
+@media(min-width:641px) and (max-width:800px){
+ :root{--nav-height:64px}
+ .nav{min-height:64px}
+ .nav-contact{display:none}
+ .mobile-controls{margin-left:auto;order:2}
+ .menu-toggle{display:grid;background:#131923;border:1px solid #303947;width:44px;height:44px;border-radius:4px;place-content:center;gap:6px}
+ .menu-toggle span{display:block;height:2px;width:20px;background:white}
+ .theme-toggle{width:44px;padding:7px}.theme-toggle span{display:none}
+ .header .nav nav{position:absolute;top:100%;left:0;right:0;display:none;flex-direction:column;padding:16px 22px 22px;background:rgba(11,15,23,.96);border:1px solid #35435a;gap:4px;max-height:calc(100dvh - var(--nav-height) - 20px);overflow-y:auto;order:3;backdrop-filter:blur(18px) saturate(160%)}
+ .header .nav nav.open{display:flex}.header .nav nav a{padding:10px 0;min-height:44px}
+ .header.is-scrolled .nav nav{top:calc(100% + 5px);border-radius:10px}
+ html[data-theme=light] .header .nav nav{background:rgba(255,255,255,.96);border-color:#cdd7e8}html[data-theme=light] .menu-toggle{background:#edf2f9;border-color:#cdd7e8}html[data-theme=light] .menu-toggle span{background:#23354d}
+}
