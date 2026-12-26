@@ -175,3 +175,14 @@ html:not([data-theme="light"]) .vehicle .specs{border-color:#344151}
 html[data-theme="light"] .vehicle{background:#fff;border-color:#a7b4c6;box-shadow:0 7px 20px rgba(30,48,80,.12),inset 0 0 0 1px #ffffff55}
 html[data-theme="light"] .vehicle:hover,html[data-theme="light"] .vehicle:focus-within{border-color:#175dff;box-shadow:0 10px 26px rgba(30,48,80,.16),0 0 0 1px #175dff30}
 html[data-theme="light"] .vehicle .specs{border-color:#c4cedb}
+
+/* Elevated card surfaces: diffuse outer shadows, an ambient halo in dark mode,
+   and more breathing room so each card appears detached from the canvas. */
+.vehicles{gap:28px}
+.vehicle{transition:border-color .2s,transform .2s,box-shadow .25s}
+html:not([data-theme="light"]) .vehicle{box-shadow:0 16px 42px rgba(0,0,0,.72),0 4px 12px rgba(0,0,0,.46),0 0 20px rgba(123,166,233,.13),inset 0 0 0 1px #ffffff08}
+html:not([data-theme="light"]) .vehicle:hover,html:not([data-theme="light"]) .vehicle:focus-within{box-shadow:0 20px 48px rgba(0,0,0,.78),0 0 24px rgba(70,133,255,.22),0 0 0 1px #175dff40}
+html[data-theme="light"] .vehicle{box-shadow:0 16px 35px rgba(30,48,80,.21),0 4px 12px rgba(30,48,80,.12),inset 0 0 0 1px #ffffff55}
+html[data-theme="light"] .vehicle:hover,html[data-theme="light"] .vehicle:focus-within{box-shadow:0 20px 44px rgba(30,48,80,.25),0 5px 15px rgba(23,93,255,.12),0 0 0 1px #175dff30}
+@media(max-width:640px){.vehicles{gap:24px}}
+@media(prefers-reduced-motion:reduce){.vehicle{transition:none}}
