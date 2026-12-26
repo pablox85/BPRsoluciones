@@ -128,3 +128,20 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
 .menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(4px) rotate(45deg)}
 .menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-4px) rotate(-45deg)}
 @media(prefers-reduced-motion:reduce){.menu-toggle span{transition:none}}
+
+/* Mobile menu: links appear in sequence, and separators draw left-to-right.
+   Closing still uses the animated hamburger/X and the existing outside-click handler. */
+@keyframes navItemEnter{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes navDividerDraw{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@media(max-width:800px){
+ .header .nav nav.open>a{--nav-stagger:0ms;position:relative;animation:navItemEnter .34s cubic-bezier(.22,.75,.22,1) both;animation-delay:var(--nav-stagger)}
+ .header .nav nav.open>a:nth-child(2){--nav-stagger:65ms}
+ .header .nav nav.open>a:nth-child(3){--nav-stagger:130ms}
+ .header .nav nav.open>a:nth-child(4){--nav-stagger:195ms}
+ .header .nav nav.open>a:nth-child(5){--nav-stagger:260ms}
+ .header .nav nav.open>a:not(:last-child)::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:1px;background:rgba(255,255,255,.24);transform-origin:left center;animation:navDividerDraw .4s cubic-bezier(.22,.75,.22,1) both;animation-delay:calc(var(--nav-stagger) + 40ms);pointer-events:none}
+ html[data-theme=light] .header .nav nav.open>a:not(:last-child)::after{background:rgba(24,32,49,.23)}
+}
+@media(max-width:800px) and (prefers-reduced-motion:reduce){
+ .header .nav nav.open>a,.header .nav nav.open>a:not(:last-child)::after{animation:none;transform:none;opacity:1}
+}
