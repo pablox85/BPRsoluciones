@@ -139,7 +139,7 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
  .header .nav nav.open>a:nth-child(3){--nav-stagger:130ms}
  .header .nav nav.open>a:nth-child(4){--nav-stagger:195ms}
  .header .nav nav.open>a:nth-child(5){--nav-stagger:260ms}
- .header .nav nav.open>a:not(:last-child)::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:1px;background:rgba(255,255,255,.24);transform-origin:left center;animation:navDividerDraw .4s cubic-bezier(.22,.75,.22,1) both;animation-delay:calc(var(--nav-stagger) + 40ms);pointer-events:none}
+ .header .nav nav.open>a:not(:last-child)::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:1px;background:rgba(255,255,255,.24);transform-origin:left center;animation:navDividerDraw .95s cubic-bezier(.35,.05,.25,1) both;animation-delay:calc(var(--nav-stagger) + 40ms);pointer-events:none}
  html[data-theme=light] .header .nav nav.open>a:not(:last-child)::after{background:rgba(24,32,49,.23)}
 }
 @media(max-width:800px) and (prefers-reduced-motion:reduce){
