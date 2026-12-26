@@ -170,3 +170,8 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
 html:not([data-theme="light"]) .vehicle{background:#151b24;border-color:#46546a;box-shadow:0 8px 24px #0005,inset 0 0 0 1px #ffffff06}
 html:not([data-theme="light"]) .vehicle:hover,html:not([data-theme="light"]) .vehicle:focus-within{border-color:#75a5ff;box-shadow:0 10px 30px #0007,0 0 0 1px #175dff30}
 html:not([data-theme="light"]) .vehicle .specs{border-color:#344151}
+
+/* Equally distinct cards on the light canvas. */
+html[data-theme="light"] .vehicle{background:#fff;border-color:#a7b4c6;box-shadow:0 7px 20px rgba(30,48,80,.12),inset 0 0 0 1px #ffffff55}
+html[data-theme="light"] .vehicle:hover,html[data-theme="light"] .vehicle:focus-within{border-color:#175dff;box-shadow:0 10px 26px rgba(30,48,80,.16),0 0 0 1px #175dff30}
+html[data-theme="light"] .vehicle .specs{border-color:#c4cedb}
