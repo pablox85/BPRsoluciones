@@ -16,16 +16,21 @@ const watermark=(car,view)=>'<span class="image-watermark">'+inventory.imageLabe
 const photo=inventory.photo;
 const name=car=>car.brand+' '+car.model;
 let lastFocus=null;
+const featuredIds=new Set(['tesla-model-3','toyota-corolla-cross','volkswagen-golf','byd-dolphin']);
+const fullPage=new URLSearchParams(location.search).get('catalogo')==='1';let fullCatalog=fullPage;
 function render(){
  const f=Object.fromEntries(ids.map(id=>[id,$(id).value]));
- const result=cars.filter(c=>(!f.brand||c.brand===f.brand)&&(!f.model||name(c).toLowerCase().includes(f.model.trim().toLowerCase()))&&(!f.price||c.price<=Number(f.price))&&(!f.year||c.year===Number(f.year))&&(!f.km||c.km<=Number(f.km))&&(!f.fuel||c.fuel===f.fuel)&&(!f.gear||c.gear===f.gear));
+ const filtered=Boolean(f.brand||f.model.trim()||f.price||f.year||f.km||f.fuel||f.gear||f.sort!=='featured');
+ const onlyFeatured=!fullCatalog&&!filtered;
+ const result=cars.filter(c=>(!onlyFeatured||featuredIds.has(c.id))&&(!f.brand||c.brand===f.brand)&&(!f.model||name(c).toLowerCase().includes(f.model.trim().toLowerCase()))&&(!f.price||c.price<=Number(f.price))&&(!f.year||c.year===Number(f.year))&&(!f.km||c.km<=Number(f.km))&&(!f.fuel||c.fuel===f.fuel)&&(!f.gear||c.gear===f.gear));
  if(f.sort==='asc')result.sort((a,b)=>a.price-b.price);if(f.sort==='desc')result.sort((a,b)=>b.price-a.price);if(f.sort==='new')result.sort((a,b)=>b.year-a.year);
- $('result-count').textContent=result.length+' '+(result.length===1?'vehículo':'vehículos');
+ $('result-count').textContent=onlyFeatured?result.length+' destacados · '+cars.length+' disponibles':result.length+' '+(result.length===1?'vehículo':'vehículos');
+ $('view-all').hidden=!onlyFeatured;
  list.innerHTML=result.length?result.map(c=>`<article class="vehicle"><div class="vehicle-image">${photo(c,'front',true)}${watermark(c,'front')}<span class="tag ${c.fuel==='Eléctrico'?'electric':''}">${escape(c.fuel)}</span></div><div class="vehicle-body"><div class="vehicle-top"><div><h3>${escape(name(c))}</h3><p class="subtitle">${escape(c.version)}</p></div><div class="price">${money(c.price)}</div></div><div class="specs"><span><small>Año</small>${c.year}</span><span><small>Kilometraje</small>${km(c.km)}</span><span><small>Transmisión</small>${escape(c.gear)}</span></div><div class="vehicle-actions"><button type="button" data-open="${c.id}" class="detail-link">Ver vehículo ↗</button><button type="button" data-car-inquiry="${c.id}">Consultar →</button></div></div></article>`).join(''):'<div class="empty"><h3>No hay vehículos con esos filtros.</h3><p>Probá otra combinación o limpiá la búsqueda.</p></div>';
 }
-$('filters').addEventListener('submit',e=>{e.preventDefault();render();$('catalogo').scrollIntoView({behavior:'smooth'});});
+$('filters').addEventListener('submit',e=>{e.preventDefault();fullCatalog=true;render();$('catalogo').scrollIntoView({behavior:'smooth'});});
 ids.forEach(id=>$(id).addEventListener(id==='model'?'input':'change',render));
-$('reset').addEventListener('click',()=>{ids.forEach(id=>$(id).value=id==='sort'?'featured':'');render();});
+$('reset').addEventListener('click',()=>{fullCatalog=fullPage;ids.forEach(id=>$(id).value=id==='sort'?'featured':'');render();});
 function showDetail(car,updateHash=true){
  if(!car)return;
  lastFocus=document.activeElement;

@@ -101,3 +101,6 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
 .vehicle-photo.no-photo{display:grid;place-items:center;background:#e5e7ea;color:#4d5664;font-weight:700}
 
 .hero-actions [hidden]{display:none!important}
+
+.view-all{display:flex;justify-content:center;margin-top:28px}.view-all[hidden]{display:none!important}.view-all .button{min-width:min(100%,260px)}
+@media(max-width:640px){.view-all .button{width:100%}.results>span{max-width:48%;overflow-wrap:anywhere}}
