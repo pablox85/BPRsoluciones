@@ -139,9 +139,15 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
  .header .nav nav.open>a:nth-child(3){--nav-stagger:130ms}
  .header .nav nav.open>a:nth-child(4){--nav-stagger:195ms}
  .header .nav nav.open>a:nth-child(5){--nav-stagger:260ms}
- .header .nav nav.open>a:not(:last-child)::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:1px;background:rgba(255,255,255,.24);transform-origin:left center;animation:navDividerDraw .95s cubic-bezier(.35,.05,.25,1) both;animation-delay:calc(var(--nav-stagger) + 40ms);pointer-events:none}
- html[data-theme=light] .header .nav nav.open>a:not(:last-child)::after{background:rgba(24,32,49,.23)}
+ .header .nav nav.open>a:not(:last-child)::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:1px;background:#4d83ff;transform-origin:left center;animation:navDividerDraw .95s cubic-bezier(.35,.05,.25,1) both;animation-delay:calc(var(--nav-stagger) + 40ms);pointer-events:none}
+ html[data-theme=light] .header .nav nav.open>a:not(:last-child)::after{background:#175dff}
 }
 @media(max-width:800px) and (prefers-reduced-motion:reduce){
  .header .nav nav.open>a,.header .nav nav.open>a:not(:last-child)::after{animation:none;transform:none;opacity:1}
+}
+
+/* A blue leading spark traces each divider at the same speed as its draw. */
+@keyframes navDividerSpark{0%{left:0;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:100%;opacity:0}}
+@media(max-width:800px) and (prefers-reduced-motion:no-preference){
+ .header .nav nav.open>a:not(:last-child)::before{content:"";position:absolute;left:0;bottom:-4px;width:5px;height:5px;border-radius:50%;background:#d8ebff;box-shadow:0 0 6px 2px #75a5ff,0 0 12px 3px #175dff;transform:translateX(-50%);animation:navDividerSpark .95s cubic-bezier(.35,.05,.25,1) both;animation-delay:calc(var(--nav-stagger) + 40ms);pointer-events:none;z-index:1}
 }
