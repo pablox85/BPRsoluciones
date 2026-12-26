@@ -195,8 +195,8 @@ html:not([data-theme="light"]) .vehicle .specs{border-color:#526581}
 /* Neutral gray elevation: no chromatic outer glow, in either mode. */
 html:not([data-theme="light"]) .vehicle{box-shadow:0 0 0 1px rgba(190,190,190,.23),0 0 25px rgba(170,170,170,.31),0 15px 34px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.13)}
 html:not([data-theme="light"]) .vehicle:hover,html:not([data-theme="light"]) .vehicle:focus-within{box-shadow:0 0 0 1px rgba(200,200,200,.38),0 0 30px rgba(185,185,185,.40),0 18px 40px rgba(0,0,0,.82)}
-html[data-theme="light"] .vehicle{box-shadow:0 16px 35px rgba(65,65,65,.21),0 4px 12px rgba(65,65,65,.12),inset 0 0 0 1px #ffffff55}
-html[data-theme="light"] .vehicle:hover,html[data-theme="light"] .vehicle:focus-within{box-shadow:0 20px 44px rgba(65,65,65,.26),0 5px 15px rgba(65,65,65,.15),0 0 0 1px #80808030}
+html[data-theme="light"] .vehicle{box-shadow:5px 16px 35px rgba(65,65,65,.21),5px 4px 12px rgba(65,65,65,.12),inset 0 0 0 1px #ffffff55}
+html[data-theme="light"] .vehicle:hover,html[data-theme="light"] .vehicle:focus-within{box-shadow:5px 20px 44px rgba(65,65,65,.26),5px 5px 15px rgba(65,65,65,.15),0 0 0 1px #80808030}
 
 /* White, diffused elevation for dark mode; light-mode shadows are unchanged. */
 html:not([data-theme="light"]) .vehicle{box-shadow:0 0 0 1px rgba(255,255,255,.20),0 0 28px rgba(255,255,255,.36),0 13px 32px rgba(0,0,0,.64),inset 0 1px 0 rgba(255,255,255,.13)}
