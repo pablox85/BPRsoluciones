@@ -29,6 +29,9 @@ const previewScriptCsp = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async rewrites() {
+    return [{ source: "/demoautomotora", destination: "/automotora-demo/index.html" }];
+  },
   async headers() {
     return [{
       source: "/:path*",
