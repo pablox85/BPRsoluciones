@@ -44,3 +44,23 @@ html[data-theme=light] .hero-note,html[data-theme=light] .hero-note strong{color
 .detail-gallery .gallery-count{right:auto;left:10px;bottom:10px;border-radius:3px}
 .vehicle-image img,.detail-slide img{object-fit:contain;background:#202124}
 @media(max-width:640px){.hero-watermark{top:calc(100vw * .757 - 30px);bottom:auto;right:16px}}
+
+/* Navigation stays in view; glass treatment works in both themes. */
+:root{--nav-height:82px;scroll-padding-top:calc(var(--nav-height) + 12px)}
+.header{position:sticky;top:0;z-index:15;background:rgba(9,11,14,.94);border-bottom:1px solid rgba(255,255,255,.15);box-shadow:0 8px 30px #0003}
+html[data-theme=light] .header{background:rgba(255,255,255,.94);border-color:rgba(61,82,116,.19);box-shadow:0 8px 30px #16274612}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .header{background:rgba(9,11,14,.73);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+  html[data-theme=light] .header{background:rgba(255,255,255,.75)}
+}
+.catalog,.services,.contact{scroll-margin-top:0}
+#inicio{scroll-margin-top:0}
+@media(max-width:640px){
+  :root{--nav-height:64px}
+  .header .nav nav{background:rgba(11,15,23,.96);box-shadow:0 16px 24px #0003;max-height:calc(100dvh - var(--nav-height));overflow-y:auto}
+  html[data-theme=light] .header .nav nav{background:rgba(255,255,255,.96);box-shadow:0 16px 24px #16274618}
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .header .nav nav{background:rgba(11,15,23,.88);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+    html[data-theme=light] .header .nav nav{background:rgba(255,255,255,.88)}
+  }
+}

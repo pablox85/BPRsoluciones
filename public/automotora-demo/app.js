@@ -21,7 +21,10 @@ const $=id=>document.getElementById(id);
 const ids=['brand','model','price','year','km','fuel','gear','sort'];
 const list=$('vehicle-list'),detail=$('detail-dialog'),inquiry=$('inquiry-dialog');
 // Keep the featured order in the data; derive choices from the complete inventory.
-for(const brand of [...new Set(cars.map(c=>c.brand))].sort((a,b)=>a.localeCompare(b,'es'))){const option=document.createElement('option');option.value=brand;option.textContent=brand;$('brand').append(option)}
+const brandCounts=new Map();
+for(const car of cars)brandCounts.set(car.brand,(brandCounts.get(car.brand)||0)+1);
+$('brand').options[0].textContent='Todas ('+cars.length+')';
+for(const brand of [...brandCounts.keys()].sort((a,b)=>a.localeCompare(b,'es'))){const option=document.createElement('option');option.value=brand;option.textContent=brand+' ('+brandCounts.get(brand)+')';$('brand').append(option)}
 for(const year of [...new Set(cars.map(c=>c.year))].sort((a,b)=>b-a)){const option=document.createElement('option');option.value=year;option.textContent=year;$('year').append(option)}
 const watermark='<span class="image-watermark">imagen generada con IA</span>';
 const asset=(car,view)=>'/automotora-demo/assets/'+car.img+'-'+view+'.webp';
