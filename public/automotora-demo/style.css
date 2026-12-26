@@ -186,3 +186,8 @@ html[data-theme="light"] .vehicle{box-shadow:0 16px 35px rgba(30,48,80,.21),0 4p
 html[data-theme="light"] .vehicle:hover,html[data-theme="light"] .vehicle:focus-within{box-shadow:0 20px 44px rgba(30,48,80,.25),0 5px 15px rgba(23,93,255,.12),0 0 0 1px #175dff30}
 @media(max-width:640px){.vehicles{gap:24px}}
 @media(prefers-reduced-motion:reduce){.vehicle{transition:none}}
+
+/* Dark surfaces need a luminous ambient rim, not another black shadow. */
+html:not([data-theme="light"]) .vehicle{background:#1e293b;border:1px solid #7389ac;box-shadow:0 0 0 1px rgba(148,185,246,.20),0 0 25px rgba(65,126,237,.34),0 15px 34px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.13)}
+html:not([data-theme="light"]) .vehicle:hover,html:not([data-theme="light"]) .vehicle:focus-within{border-color:#91b6ff;box-shadow:0 0 0 1px rgba(117,165,255,.45),0 0 30px rgba(65,126,237,.47),0 18px 40px rgba(0,0,0,.84)}
+html:not([data-theme="light"]) .vehicle .specs{border-color:#526581}
