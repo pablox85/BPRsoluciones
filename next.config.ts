@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async rewrites() {
-    return [{ source: "/demoautomotora", destination: "/automotora-demo/index.html" }];
+    return [{ source: "/demoautomotora", destination: "/automotora-demo/index.html" }, { source: "/demoautomotora/admin", destination: "/automotora-demo/admin.html" }];
   },
   async headers() {
     return [{
