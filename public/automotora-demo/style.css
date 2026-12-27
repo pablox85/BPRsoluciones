@@ -75,7 +75,7 @@ input::placeholder{color:#929bac}
 .vehicle:hover{transform:translateY(-3px)}
 @media(prefers-reduced-motion:no-preference){
   .vehicle.awaiting-entry{opacity:0;translate:var(--card-entry-offset,0 24px)}
-  .vehicle.card-enter{animation:cardEnter .42s cubic-bezier(.22,1,.36,1) var(--entry-delay,0ms) backwards}
+  .vehicle.card-enter{animation:cardEnter .52s cubic-bezier(.22,1,.36,1) var(--entry-delay,0ms) backwards}
   .vehicle:is(.awaiting-entry,.card-enter):focus-within{animation:none;opacity:1;translate:none}
   @keyframes cardEnter{from{opacity:0;translate:var(--card-entry-offset,0 24px)}to{opacity:1;translate:0 0}}
   @media(max-width:640px){.vehicle{--card-entry-offset:-24px 0}}
