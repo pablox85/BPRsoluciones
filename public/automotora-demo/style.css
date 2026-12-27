@@ -114,8 +114,8 @@ dialog::backdrop{background:#030610b8;backdrop-filter:blur(8px)}
   html:has(dialog.is-closing){overflow-x:clip}
   body:has(dialog[open].is-closing):not(:has(dialog[open]:not(.is-closing)))>:is(header,main,footer){animation:pageSlideIn .42s ease-in-out both}
   #detail-dialog[open]:has(~#inquiry-dialog[open].is-closing){animation:vehicleZoomIn .42s cubic-bezier(.22,1,.36,1),pageSlideIn .42s ease-in-out both}
-  @keyframes modalSlideOut{to{transform:translateX(100vw)}}
-  @keyframes pageSlideIn{from{transform:translateX(-100vw)}to{transform:translateX(0)}}
+  @keyframes modalSlideOut{to{transform:translateX(100vw);opacity:0}}
+  @keyframes pageSlideIn{from{transform:translateX(-100vw);opacity:0}to{transform:translateX(0);opacity:1}}
   @keyframes backdropFadeOut{to{opacity:0}}
 }
 .dialog-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);font-weight:bold;font-size:11px;letter-spacing:.16em;color:var(--lightblue)}
