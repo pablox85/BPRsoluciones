@@ -28,6 +28,21 @@
   $('rear-label').textContent=car?(car.rear?'Foto cargada':car.sheet?'Imagen de IA existente':'Sin foto'):'Opcional';
   if(!editor.open)editor.showModal();$('car-brand').focus();
  }
+ // Native capture opens the phone camera; a separate picker keeps the gallery available.
+ function selectedPhoto(view){return $('camera-'+view).files[0]||$('car-'+view).files[0]}
+ for(const view of ['front','rear']){
+  const camera=$('camera-'+view),gallery=$('car-'+view);
+  for(const [input,other] of [[camera,gallery],[gallery,camera]]){
+   input.addEventListener('change',()=>{
+    const file=input.files[0];if(!file)return;
+    other.value='';
+    $(view+'-label').textContent=(input===camera?'Foto seleccionada: ':'Archivo seleccionado: ')+file.name;
+   });
+  }
+ }
+ for(const button of form.querySelectorAll('[data-photo-input]')){
+  button.addEventListener('click',() => $(button.dataset.photoInput).click());
+ }
  async function compress(file){
   if(!file)return '';
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error('Usá una foto JPG, PNG o WebP de hasta 12 MB.');
@@ -45,7 +60,7 @@
    const data={...(editing||{}),id,active:$('car-active').value==='true'};
    for(const k of ['brand','model','version','fuel','gear','color','description'])data[k]=$('car-'+k).value;
    for(const k of ['year','km','price'])data[k]=Number($('car-'+k).value);
-   for(const view of ['front','rear']){const file=$('car-'+view).files[0];if(file)data[view]=await compress(file)}
+   for(const view of ['front','rear']){const file=selectedPhoto(view);if(file)data[view]=await compress(file)}
    const car=I.clean(data);if(!car)throw Error('Revisá los campos obligatorios y sus valores.');
    const next=editing?records.map(x=>x.id===id?car:x):[...records,car];
    records=I.save(next);editor.close();render();report(editing?'Cambios guardados.':'Vehículo agregado al catálogo demo.');
