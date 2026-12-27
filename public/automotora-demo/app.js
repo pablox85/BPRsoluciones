@@ -46,14 +46,24 @@ function showInquiry(message){
  $('wa-link').href='https://wa.me/59893817504?text='+encodeURIComponent(full);
  if(!inquiry.open)inquiry.showModal();
 }
+async function closeDialog(dialog){
+ if(!dialog.open||dialog.classList.contains('is-closing'))return;
+ dialog.classList.add('is-closing');
+ await dialog.getAnimations().find(a=>a.animationName==='modalSlideOut')?.finished.catch(()=>{});
+ dialog.close();
+ dialog.classList.remove('is-closing');
+}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.open)showDetail(cars.find(c=>c.id===b.dataset.open));
- if(b.dataset.close)$(b.dataset.close).close();
+ if(b.dataset.close)closeDialog($(b.dataset.close));
  if(b.dataset.carInquiry){const c=cars.find(x=>x.id===b.dataset.carInquiry);if(c)showInquiry('Hola, quiero consultar por el '+name(c)+' '+c.year+' ('+money(c.price)+').');}
  if(b.dataset.inquiry)showInquiry(b.dataset.inquiry);
 });
-for(const d of [detail,inquiry])d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+for(const d of [detail,inquiry]){
+ d.addEventListener('cancel',e=>{e.preventDefault();closeDialog(d)});
+ d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d)});
+}
 const menu=document.querySelector('.menu-toggle'),nav=$('nav-links');
 const menuOpen=()=>menu.getAttribute('aria-expanded')==='true';
 function setMenu(open,{restoreFocus=false}={}){

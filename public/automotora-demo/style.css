@@ -109,6 +109,14 @@ dialog::backdrop{background:#030610b8;backdrop-filter:blur(8px)}
 @media(prefers-reduced-motion:no-preference){
   #detail-dialog[open]{animation:vehicleZoomIn .42s cubic-bezier(.22,1,.36,1)}
   @keyframes vehicleZoomIn{from{opacity:0;transform:scale(.1)}to{opacity:1;transform:scale(1)}}
+  :is(#detail-dialog,#inquiry-dialog).is-closing{animation:modalSlideOut .42s ease-in-out both;pointer-events:none}
+  dialog.is-closing::backdrop{animation:backdropFadeOut .42s ease-in-out both}
+  html:has(dialog.is-closing){overflow-x:clip}
+  body:has(dialog[open].is-closing):not(:has(dialog[open]:not(.is-closing)))>:is(header,main,footer){animation:pageSlideIn .42s ease-in-out both}
+  #detail-dialog[open]:has(~#inquiry-dialog[open].is-closing){animation:vehicleZoomIn .42s cubic-bezier(.22,1,.36,1),pageSlideIn .42s ease-in-out both}
+  @keyframes modalSlideOut{to{transform:translateX(100vw)}}
+  @keyframes pageSlideIn{from{transform:translateX(-100vw)}to{transform:translateX(0)}}
+  @keyframes backdropFadeOut{to{opacity:0}}
 }
 .dialog-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);font-weight:bold;font-size:11px;letter-spacing:.16em;color:var(--lightblue)}
 .close{background:transparent;border:0;color:white;font-size:31px;width:44px;line-height:1}
