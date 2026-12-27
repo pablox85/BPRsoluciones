@@ -106,6 +106,10 @@ footer{border-top:1px solid var(--line);padding:28px 0;background:#07090c}
 /* Dialogs and gallery. */
 dialog{width:min(820px,calc(100% - 28px));padding:0;border:1px solid #444b5a;border-radius:8px;background:#11151b;color:white;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 100px #000c}
 dialog::backdrop{background:#030610b8;backdrop-filter:blur(8px)}
+@media(prefers-reduced-motion:no-preference){
+  #detail-dialog[open]{animation:vehicleZoomIn .32s cubic-bezier(.22,1,.36,1)}
+  @keyframes vehicleZoomIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+}
 .dialog-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);font-weight:bold;font-size:11px;letter-spacing:.16em;color:var(--lightblue)}
 .close{background:transparent;border:0;color:white;font-size:31px;width:44px;line-height:1}
 .detail-inner{padding:22px}
