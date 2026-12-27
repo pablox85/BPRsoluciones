@@ -265,13 +265,15 @@ html[data-theme=light] .header{background:rgba(255,255,255,.94);border-color:rgb
    Individual photo tiles are clipped and preserve their semantic image labels. */
 .vehicle-photo{position:relative;display:block;width:100%;height:100%;aspect-ratio:16/9;overflow:hidden;background:#e5e7ea;flex-shrink:0}
 .vehicle-photo>img{display:block;position:absolute;width:200%;height:500%;max-width:none;object-fit:fill;left:0;top:0;transform:none;transition:opacity .22s ease;aspect-ratio:auto;background:#e5e7ea;pointer-events:none}
-.vehicle-photo.is-loading{background:linear-gradient(100deg,#293548 25%,#435167 50%,#293548 75%);background-size:200% 100%;animation:photoShimmer 1.3s linear infinite}
-html[data-theme="light"] .vehicle-photo.is-loading{background-image:linear-gradient(100deg,#dce2eb 25%,#f4f6fa 50%,#dce2eb 75%)}
+.vehicle-photo.is-loading{background:#293548;--shimmer-highlight:#435167}
+html[data-theme="light"] .vehicle-photo.is-loading{background:#dce2eb;--shimmer-highlight:#f4f6fa}
+.vehicle-photo.is-loading::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,var(--shimmer-highlight) 50%,transparent 75%);transform:translateX(-100%);pointer-events:none}
+.vehicle-image.in-view .vehicle-photo.is-loading::before,dialog[open] .vehicle-photo.is-loading::before{animation:photoShimmer 1.3s linear infinite}
 .vehicle-photo.is-loading>img,.vehicle-photo.image-error>img{opacity:0}
 .vehicle-photo.image-error{display:grid;place-items:center;color:#4d5664;font-size:14px}
 .vehicle-photo.image-error::after{content:"Imagen no disponible"}
-@keyframes photoShimmer{from{background-position:200% 0}to{background-position:0 0}}
-@media(prefers-reduced-motion:reduce){.vehicle-photo.is-loading{animation:none}.vehicle-photo>img{transition:none}}
+@keyframes photoShimmer{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.vehicle-image.in-view .vehicle-photo.is-loading::before,dialog[open] .vehicle-photo.is-loading::before{animation:none}.vehicle-photo>img{transition:none}}
 .vehicle-photo.photo-rear>img{left:-100%}
 .vehicle-photo.photo-row-1>img{top:-100%}
 .vehicle-photo.photo-row-2>img{top:-200%}
@@ -387,7 +389,8 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
 }
 /* Final card elevation. The white dark-mode and gray light-mode shadows
    retain the approved 5px horizontal offset. */
-.vehicle{--card-shadow-rgb:255,255,255;--card-hover-outline:#ffffff30;-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:5px 16px 35px rgba(var(--card-shadow-rgb),.21),5px 4px 12px rgba(var(--card-shadow-rgb),.12),inset 0 0 0 1px #ffffff55}
+.vehicle{--card-shadow-rgb:255,255,255;--card-hover-outline:#ffffff30;box-shadow:5px 16px 35px rgba(var(--card-shadow-rgb),.21),5px 4px 12px rgba(var(--card-shadow-rgb),.12),inset 0 0 0 1px #ffffff55}
+@media(min-width:801px){.vehicle{-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}}
 .vehicle:hover,.vehicle:focus-within{box-shadow:5px 20px 44px rgba(var(--card-shadow-rgb),.26),5px 5px 15px rgba(var(--card-shadow-rgb),.15),0 0 0 1px var(--card-hover-outline)}
 html:not([data-theme="light"]) .vehicles{gap:44px;padding:6px 8px 16px}
 html:not([data-theme="light"]) .vehicle{background:linear-gradient(145deg,rgba(51,65,85,.74),rgba(16,24,39,.64));border:1px solid #7389ac}

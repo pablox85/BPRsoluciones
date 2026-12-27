@@ -108,11 +108,12 @@ window.addEventListener('pageshow',syncFloatingNav);syncFloatingNav();
 (()=>{
  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
  const frames=new Set();let pending=0;
- const draw=()=>{pending=0;if(motion.matches)return;const vh=window.innerHeight;const updates=[];for(const frame of frames){if(!frame.isConnected)continue;const r=frame.getBoundingClientRect();if(r.bottom<0||r.top>vh)continue;const phase=Math.max(-1,Math.min(1,(vh/2-r.top-r.height/2)/((vh+r.height)/2)));updates.push([frame.querySelector('.vehicle-photo'),phase*r.height*.038])}for(const [photo,y] of updates)if(photo)photo.style.setProperty('--parallax-y',y.toFixed(2)+'px')};
- const queue=()=>{if(!motion.matches&&!pending)pending=requestAnimationFrame(draw)};
+ const draw=()=>{pending=0;if(motion.matches)return;const vh=window.innerHeight;const updates=[];for(const frame of frames){if(!frame.isConnected)continue;const r=frame.getBoundingClientRect();if(r.bottom<0||r.top>vh)continue;const phase=Math.max(-1,Math.min(1,(vh/2-r.top-r.height/2)/((vh+r.height)/2)));updates.push([frame.querySelector('.vehicle-photo'),phase*r.height*.038])}for(const [photo,y] of updates)if(photo){const value=y.toFixed(1)+'px';if(photo.style.getPropertyValue('--parallax-y')!==value)photo.style.setProperty('--parallax-y',value)}};
+ const queue=()=>{if(frames.size&&!motion.matches&&!pending)pending=requestAnimationFrame(draw)};
  const io='IntersectionObserver' in window?new IntersectionObserver(entries=>{
   let stagger=0;
   for(const e of entries){
+   e.target.classList.toggle('in-view',e.isIntersecting);
    if(!e.isIntersecting){frames.delete(e.target);continue}
    frames.add(e.target);
    const card=e.target.closest('.vehicle');
@@ -131,7 +132,7 @@ window.addEventListener('pageshow',syncFloatingNav);syncFloatingNav();
     const card=frame.closest('.vehicle');
     if(!card.classList.contains('card-enter'))card.classList.add('awaiting-entry');
     io.observe(frame);
-   }else frames.add(frame);
+   }else{frames.add(frame);frame.classList.add('in-view')};
   }
   queue();
  }
