@@ -104,14 +104,37 @@ function syncFloatingNav(){stickyHeader.classList.toggle('is-scrolled',window.sc
 window.addEventListener('scroll',syncFloatingNav,{passive:true});
 window.addEventListener('pageshow',syncFloatingNav);syncFloatingNav();
 
-// Scroll-linked movement is limited to visible card photos; the text and watermark stay still.
+// A shared viewport observer reveals cards and limits parallax to visible images.
 (()=>{
  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
  const frames=new Set();let pending=0;
  const draw=()=>{pending=0;if(motion.matches)return;const vh=window.innerHeight;const updates=[];for(const frame of frames){if(!frame.isConnected)continue;const r=frame.getBoundingClientRect();if(r.bottom<0||r.top>vh)continue;const phase=Math.max(-1,Math.min(1,(vh/2-r.top-r.height/2)/((vh+r.height)/2)));updates.push([frame.querySelector('.vehicle-photo'),phase*r.height*.038])}for(const [photo,y] of updates)if(photo)photo.style.setProperty('--parallax-y',y.toFixed(2)+'px')};
  const queue=()=>{if(!motion.matches&&!pending)pending=requestAnimationFrame(draw)};
- const io='IntersectionObserver' in window?new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting)frames.add(e.target);else frames.delete(e.target)}queue()},{rootMargin:'10% 0px'}):null;
- function refresh(){if(io)io.disconnect();frames.clear();for(const frame of list.querySelectorAll('.vehicle-image')){if(io)io.observe(frame);else frames.add(frame)}queue()}
+ const io='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  let stagger=0;
+  for(const e of entries){
+   if(!e.isIntersecting){frames.delete(e.target);continue}
+   frames.add(e.target);
+   const card=e.target.closest('.vehicle');
+   if(card.classList.contains('awaiting-entry')){
+    card.style.setProperty('--entry-delay',Math.min(stagger++,3)*80+'ms');
+    card.classList.replace('awaiting-entry','card-enter');
+   }
+  }
+  queue();
+ }):null;
+ function refresh(){
+  if(io)io.disconnect();
+  frames.clear();
+  for(const frame of list.querySelectorAll('.vehicle-image')){
+   if(io){
+    const card=frame.closest('.vehicle');
+    if(!card.classList.contains('card-enter'))card.classList.add('awaiting-entry');
+    io.observe(frame);
+   }else frames.add(frame);
+  }
+  queue();
+ }
  new MutationObserver(refresh).observe(list,{childList:true});
  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue,{passive:true});motion.addEventListener?.('change',refresh);refresh();
 })();
