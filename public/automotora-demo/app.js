@@ -13,6 +13,18 @@ for(const [brand,count] of brandCounts){const option=document.createElement('opt
 for(const year of [...new Set(cars.map(c=>c.year))].sort((a,b)=>b-a)){const option=document.createElement('option');option.value=year;option.textContent=year;$('year').append(option)}
 const watermark=(car,view)=>'<span class="image-watermark">'+inventory.imageLabel(car,view)+'</span>';
 const photo=inventory.photo;
+function preparePhotos(root){
+ for(const img of root.querySelectorAll('.vehicle-photo>img')){
+  const frame=img.parentElement;
+  const finish=()=>{frame.classList.remove('is-loading');frame.classList.toggle('image-error',!img.naturalWidth)};
+  if(img.complete)finish();
+  else{
+   frame.classList.add('is-loading');
+   img.addEventListener('load',finish,{once:true});
+   img.addEventListener('error',finish,{once:true});
+  }
+ }
+}
 let lastFocus=null;
 const featuredIds=new Set(['tesla-model-3','toyota-corolla-cross','volkswagen-golf','byd-dolphin']);
 const fullPage=new URLSearchParams(location.search).get('catalogo')==='1';let fullCatalog=fullPage;
@@ -26,6 +38,7 @@ function render(){
  $('result-count').textContent=onlyFeatured?result.length+' destacados · '+cars.length+' disponibles':result.length+' '+(result.length===1?'vehículo':'vehículos');
  $('view-all').hidden=!onlyFeatured;
  list.innerHTML=result.length?result.map(c=>`<article class="vehicle"><div class="vehicle-image">${photo(c,'front',true)}${watermark(c,'front')}<span class="tag ${c.fuel==='Eléctrico'?'electric':''}">${escape(c.fuel)}</span><button type="button" class="photo-open" data-open="${c.id}" aria-label="Ver vehículo ${escape(name(c))}"></button></div><div class="vehicle-body"><div class="vehicle-top"><div><h3>${escape(name(c))}</h3><p class="subtitle">${escape(c.version)}</p></div><div class="price">${money(c.price)}</div></div><div class="specs"><span><small>Año</small>${c.year}</span><span><small>Kilometraje</small>${km(c.km)}</span><span><small>Transmisión</small>${escape(c.gear)}</span></div><div class="vehicle-actions"><button type="button" data-open="${c.id}" class="detail-link">Ver vehículo ↗</button><button type="button" data-car-inquiry="${c.id}">Consultar →</button></div></div></article>`).join(''):'<div class="empty"><h3>No hay vehículos con esos filtros.</h3><p>Probá otra combinación o limpiá la búsqueda.</p></div>';
+ preparePhotos(list);
 }
 $('filters').addEventListener('submit',e=>{e.preventDefault();fullCatalog=true;render();$('catalogo').scrollIntoView({behavior:'smooth'});});
 ids.forEach(id=>$(id).addEventListener(id==='model'?'input':'change',render));
@@ -34,6 +47,7 @@ function showDetail(car,updateHash=true){
  if(!car)return;
  lastFocus=document.activeElement;
  $('detail-content').innerHTML=`<div class="detail-inner"><div class="detail-gallery"><div class="detail-slide" tabindex="0" aria-label="Galería de ${escape(name(car))}">${photo(car,'front')}${photo(car,'rear')}</div><button class="gallery-control prev" type="button" aria-label="Foto anterior">‹</button><button class="gallery-control next" type="button" aria-label="Foto siguiente">›</button><span class="gallery-count" aria-live="polite">1 / 2</span>${watermark(car,'front')}</div><div class="detail-heading"><div><h2 id="detail-title">${escape(name(car))}</h2><p>${escape(car.version)}</p></div><span class="price">${money(car.price)}</span></div><div class="specs"><span><small>Año</small>${car.year}</span><span><small>Kilometraje</small>${km(car.km)}</span><span><small>Combustible</small>${escape(car.fuel)}</span><span><small>Transmisión</small>${escape(car.gear)}</span><span><small>Color</small>${escape(car.color)}</span></div><p>${escape(car.description)} Las imágenes y los datos son ilustrativos.</p><button type="button" class="button primary" data-car-inquiry="${car.id}">Consultar por WhatsApp ↗</button></div>`;
+ preparePhotos(detail);
  const slide=detail.querySelector('.detail-slide'),counter=detail.querySelector('.gallery-count');const go=dir=>slide.scrollBy({left:dir*slide.clientWidth,behavior:'smooth'});
  detail.querySelector('.prev').onclick=()=>go(-1);detail.querySelector('.next').onclick=()=>go(1);slide.addEventListener('scroll',()=>{const index=Math.round(slide.scrollLeft/slide.clientWidth);counter.textContent=(index+1)+' / 2';detail.querySelector('.image-watermark').textContent=inventory.imageLabel(car,index===0?'front':'rear')});
  if(!detail.open)detail.showModal();

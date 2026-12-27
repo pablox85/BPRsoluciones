@@ -256,7 +256,14 @@ html[data-theme=light] .header{background:rgba(255,255,255,.94);border-color:rgb
 /* Light, realistic showroom photography: one optimized contact sheet per brand.
    Individual photo tiles are clipped and preserve their semantic image labels. */
 .vehicle-photo{position:relative;display:block;width:100%;height:100%;aspect-ratio:16/9;overflow:hidden;background:#e5e7ea;flex-shrink:0}
-.vehicle-photo>img{display:block;position:absolute;width:200%;height:500%;max-width:none;object-fit:fill;left:0;top:0;transform:none;transition:none;aspect-ratio:auto;background:#e5e7ea;pointer-events:none}
+.vehicle-photo>img{display:block;position:absolute;width:200%;height:500%;max-width:none;object-fit:fill;left:0;top:0;transform:none;transition:opacity .22s ease;aspect-ratio:auto;background:#e5e7ea;pointer-events:none}
+.vehicle-photo.is-loading{background:linear-gradient(100deg,#293548 25%,#435167 50%,#293548 75%);background-size:200% 100%;animation:photoShimmer 1.3s linear infinite}
+html[data-theme="light"] .vehicle-photo.is-loading{background-image:linear-gradient(100deg,#dce2eb 25%,#f4f6fa 50%,#dce2eb 75%)}
+.vehicle-photo.is-loading>img,.vehicle-photo.image-error>img{opacity:0}
+.vehicle-photo.image-error{display:grid;place-items:center;color:#4d5664;font-size:14px}
+.vehicle-photo.image-error::after{content:"Imagen no disponible"}
+@keyframes photoShimmer{from{background-position:200% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.vehicle-photo.is-loading{animation:none}.vehicle-photo>img{transition:none}}
 .vehicle-photo.photo-rear>img{left:-100%}
 .vehicle-photo.photo-row-1>img{top:-100%}
 .vehicle-photo.photo-row-2>img{top:-200%}
