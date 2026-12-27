@@ -70,7 +70,8 @@ input::placeholder{color:#929bac}
 .results{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 18px;color:var(--muted);font-size:13px}
 .results label{display:flex;gap:8px;align-items:center;white-space:nowrap}
 .results select{width:auto;max-width:100%;font-size:13px}
-.vehicles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.vehicles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;--glass-blue:#175dff38;--glass-red:#e52d3c24;background:radial-gradient(ellipse 60% 320px at 15% 280px,var(--glass-blue),transparent),radial-gradient(ellipse 65% 300px at 85% 600px,var(--glass-red),transparent);background-size:100% 900px}
+html[data-theme="light"] .vehicles{--glass-blue:#175dff24;--glass-red:#e52d3c19}
 .vehicle{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0;transition:border-color .2s,transform .2s,box-shadow .25s}
 .vehicle:hover{transform:translateY(-3px)}
 @media(prefers-reduced-motion:no-preference){
@@ -386,13 +387,13 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
 }
 /* Final card elevation. The white dark-mode and gray light-mode shadows
    retain the approved 5px horizontal offset. */
-.vehicle{--card-shadow-rgb:255,255,255;--card-hover-outline:#ffffff30;box-shadow:5px 16px 35px rgba(var(--card-shadow-rgb),.21),5px 4px 12px rgba(var(--card-shadow-rgb),.12),inset 0 0 0 1px #ffffff55}
+.vehicle{--card-shadow-rgb:255,255,255;--card-hover-outline:#ffffff30;-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:5px 16px 35px rgba(var(--card-shadow-rgb),.21),5px 4px 12px rgba(var(--card-shadow-rgb),.12),inset 0 0 0 1px #ffffff55}
 .vehicle:hover,.vehicle:focus-within{box-shadow:5px 20px 44px rgba(var(--card-shadow-rgb),.26),5px 5px 15px rgba(var(--card-shadow-rgb),.15),0 0 0 1px var(--card-hover-outline)}
 html:not([data-theme="light"]) .vehicles{gap:44px;padding:6px 8px 16px}
-html:not([data-theme="light"]) .vehicle{background:#1e293b;border:1px solid #7389ac}
+html:not([data-theme="light"]) .vehicle{background:linear-gradient(145deg,rgba(51,65,85,.74),rgba(16,24,39,.64));border:1px solid #7389ac}
 html:not([data-theme="light"]) .vehicle:hover,html:not([data-theme="light"]) .vehicle:focus-within{border-color:#91b6ff}
 html:not([data-theme="light"]) .vehicle .specs{border-color:#526581}
-html[data-theme="light"] .vehicle{background:#fff;border-color:#a7b4c6;--card-shadow-rgb:65,65,65;--card-hover-outline:#80808030}
+html[data-theme="light"] .vehicle{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(244,247,252,.5));border-color:#a7b4c6;--card-shadow-rgb:65,65,65;--card-hover-outline:#80808030}
 html[data-theme="light"] .vehicle:hover,html[data-theme="light"] .vehicle:focus-within{border-color:#175dff}
 html[data-theme="light"] .vehicle .specs{border-color:#c4cedb}
 @media(max-width:640px) {
