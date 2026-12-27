@@ -2,27 +2,26 @@
 const inventory=window.VerticeInventory;
 const cars=inventory.load().filter(car=>car.active);
 const escape=inventory.esc;
-const money=n=>'USD '+n.toLocaleString('es-UY'), km=n=>n.toLocaleString('es-UY')+' km';
+const {money,km,vehicleName:name,countBrands}=inventory;
 const $=id=>document.getElementById(id);
 const ids=['brand','model','price','year','km','fuel','gear','sort'];
 const list=$('vehicle-list'),detail=$('detail-dialog'),inquiry=$('inquiry-dialog');
 // Keep the featured order in the data; derive choices from the complete inventory.
-const brandCounts=new Map();
-for(const car of cars)brandCounts.set(car.brand,(brandCounts.get(car.brand)||0)+1);
+const brandCounts=countBrands(cars);
 $('brand').options[0].textContent='Todas ('+cars.length+')';
-for(const brand of [...brandCounts.keys()].sort((a,b)=>a.localeCompare(b,'es'))){const option=document.createElement('option');option.value=brand;option.textContent=brand+' ('+brandCounts.get(brand)+')';$('brand').append(option)}
+for(const [brand,count] of brandCounts){const option=document.createElement('option');option.value=brand;option.textContent=brand+' ('+count+')';$('brand').append(option)}
 for(const year of [...new Set(cars.map(c=>c.year))].sort((a,b)=>b-a)){const option=document.createElement('option');option.value=year;option.textContent=year;$('year').append(option)}
 const watermark=(car,view)=>'<span class="image-watermark">'+inventory.imageLabel(car,view)+'</span>';
 const photo=inventory.photo;
-const name=car=>car.brand+' '+car.model;
 let lastFocus=null;
 const featuredIds=new Set(['tesla-model-3','toyota-corolla-cross','volkswagen-golf','byd-dolphin']);
 const fullPage=new URLSearchParams(location.search).get('catalogo')==='1';let fullCatalog=fullPage;
 function render(){
  const f=Object.fromEntries(ids.map(id=>[id,$(id).value]));
- const filtered=Boolean(f.brand||f.model.trim()||f.price||f.year||f.km||f.fuel||f.gear||f.sort!=='featured');
+ const modelQuery=f.model.trim().toLowerCase();
+ const filtered=Boolean(f.brand||modelQuery||f.price||f.year||f.km||f.fuel||f.gear||f.sort!=='featured');
  const onlyFeatured=!fullCatalog&&!filtered;
- const result=cars.filter(c=>(!onlyFeatured||featuredIds.has(c.id))&&(!f.brand||c.brand===f.brand)&&(!f.model||name(c).toLowerCase().includes(f.model.trim().toLowerCase()))&&(!f.price||c.price<=Number(f.price))&&(!f.year||c.year===Number(f.year))&&(!f.km||c.km<=Number(f.km))&&(!f.fuel||c.fuel===f.fuel)&&(!f.gear||c.gear===f.gear));
+ const result=cars.filter(c=>(!onlyFeatured||featuredIds.has(c.id))&&(!f.brand||c.brand===f.brand)&&(!modelQuery||name(c).toLowerCase().includes(modelQuery))&&(!f.price||c.price<=Number(f.price))&&(!f.year||c.year===Number(f.year))&&(!f.km||c.km<=Number(f.km))&&(!f.fuel||c.fuel===f.fuel)&&(!f.gear||c.gear===f.gear));
  if(f.sort==='asc')result.sort((a,b)=>a.price-b.price);if(f.sort==='desc')result.sort((a,b)=>b.price-a.price);if(f.sort==='new')result.sort((a,b)=>b.year-a.year);
  $('result-count').textContent=onlyFeatured?result.length+' destacados · '+cars.length+' disponibles':result.length+' '+(result.length===1?'vehículo':'vehículos');
  $('view-all').hidden=!onlyFeatured;
@@ -96,3 +95,4 @@ window.addEventListener('pageshow',syncFloatingNav);syncFloatingNav();
 // Sync independently opened catalog tabs when the demo CMS saves.
 window.addEventListener('storage',e=>{if(e.key===inventory.key||e.key===null)location.reload()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+

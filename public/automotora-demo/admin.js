@@ -3,29 +3,30 @@
  const I=window.VerticeInventory,$=id=>document.getElementById(id),esc=I.esc;
  const editor=$('editor'),form=$('vehicle-form'),list=$('inventory-list');
  let records=I.load(),editing=null;
- const currency=n=>'USD '+Number(n).toLocaleString('es-UY');
+ const {money,km,vehicleName:name,countBrands}=I;
+ const textFields=['brand','model','version','fuel','gear','color','description'];
+ const numericFields=['year','price','km'];
  const report=message=>{$('admin-feedback').textContent=message};
  function render(){
   const filter=$('admin-brand').value,term=$('admin-search').value.toLocaleLowerCase('es-UY').trim(),state=$('admin-status').value;
-  const brands=[...new Set(records.map(c=>c.brand))].sort((a,b)=>a.localeCompare(b,'es'));
+  const brands=countBrands(records);
   $('admin-brand').replaceChildren(new Option('Todas ('+records.length+')',''));
-  for(const brand of brands)$('admin-brand').append(new Option(brand+' ('+records.filter(x=>x.brand===brand).length+')',brand));
-  $('admin-brand').value=brands.includes(filter)?filter:'';
+  for(const [brand,count] of brands)$('admin-brand').append(new Option(brand+' ('+count+')',brand));
+  $('admin-brand').value=brands.has(filter)?filter:'';
   const visible=records.filter(c=>c.active).length;
-  $('metric-total').textContent=records.length;$('metric-public').textContent=visible;$('metric-hidden').textContent=records.length-visible;$('metric-brands').textContent=brands.length;
+  $('metric-total').textContent=records.length;$('metric-public').textContent=visible;$('metric-hidden').textContent=records.length-visible;$('metric-brands').textContent=brands.size;
   const chosen=$('admin-brand').value;
-  const result=records.filter(c=>(!chosen||c.brand===chosen)&&(!term||(c.brand+' '+c.model+' '+c.version).toLocaleLowerCase('es-UY').includes(term))&&(!state||(state==='visible')===c.active));
+  const result=records.filter(c=>(!chosen||c.brand===chosen)&&(!term||(name(c)+' '+c.version).toLocaleLowerCase('es-UY').includes(term))&&(!state||(state==='visible')===c.active));
   $('admin-count').textContent=result.length+' de '+records.length+' vehículos';
-  list.innerHTML=result.length?result.map(c=>`<article class="inventory-row"><div class="row-car"><div class="row-thumb">${I.photo(c,'front',true)}</div><div><strong>${esc(c.brand+' '+c.model)}</strong><small>${esc(c.version)} · ${c.year}</small></div></div><div class="row-price">${currency(c.price)}</div><div class="row-km">${c.km.toLocaleString('es-UY')} km</div><div class="row-status"><span class="status ${c.active?'':'hidden'}">${c.active?'Publicado':'Oculto'}</span></div><div class="row-actions"><button data-edit="${c.id}" type="button">Editar</button><button data-toggle="${c.id}" type="button">${c.active?'Ocultar':'Publicar'}</button><button data-delete="${c.id}" class="danger" type="button" aria-label="Eliminar ${esc(c.brand+' '+c.model)}">Eliminar</button></div></article>`).join(''):'<div class="empty">No hay vehículos con esos filtros.</div>';
+  list.innerHTML=result.length?result.map(c=>`<article class="inventory-row"><div class="row-car"><div class="row-thumb">${I.photo(c,'front',true)}</div><div><strong>${esc(name(c))}</strong><small>${esc(c.version)} · ${c.year}</small></div></div><div class="row-price">${money(c.price)}</div><div class="row-km">${km(c.km)}</div><div class="row-status"><span class="status ${c.active?'':'hidden'}">${c.active?'Publicado':'Oculto'}</span></div><div class="row-actions"><button data-edit="${c.id}" type="button">Editar</button><button data-toggle="${c.id}" type="button">${c.active?'Ocultar':'Publicar'}</button><button data-delete="${c.id}" class="danger" type="button" aria-label="Eliminar ${esc(name(c))}">Eliminar</button></div></article>`).join(''):'<div class="empty">No hay vehículos con esos filtros.</div>';
  }
  function commit(next,message){try{records=I.save(next);render();report(message);return true}catch(e){report(e.message);return false}}
  function open(car){
   editing=car||null;form.reset();$('form-error').textContent='';$('editor-title').textContent=car?'Editar vehículo':'Agregar vehículo';
-  for(const key of ['brand','model','version','year','price','km','fuel','gear','color','description','active']){
+  for(const key of [...textFields,...numericFields,'active']){
    const el=$('car-'+key);if(car)el.value=String(car[key]??'');else if(key==='year')el.value=new Date().getFullYear();else if(key==='km')el.value=0;
   }
-  $('front-label').textContent=car?(car.front?'Foto cargada':car.sheet?'Imagen de IA existente':'Sin foto'):'Opcional';
-  $('rear-label').textContent=car?(car.rear?'Foto cargada':car.sheet?'Imagen de IA existente':'Sin foto'):'Opcional';
+  for(const view of ['front','rear'])$(view+'-label').textContent=car?(car[view]?'Foto cargada':car.sheet?'Imagen de IA existente':'Sin foto'):'Opcional';
   if(!editor.open)editor.showModal();$('car-brand').focus();
  }
  // Native capture opens the phone camera; a separate picker keeps the gallery available.
@@ -58,8 +59,8 @@
   try{
    const id=editing?.id||'demo-'+(crypto.randomUUID?.()||Date.now().toString(36)).toLowerCase();
    const data={...(editing||{}),id,active:$('car-active').value==='true'};
-   for(const k of ['brand','model','version','fuel','gear','color','description'])data[k]=$('car-'+k).value;
-   for(const k of ['year','km','price'])data[k]=Number($('car-'+k).value);
+   for(const k of textFields)data[k]=$('car-'+k).value;
+   for(const k of numericFields)data[k]=Number($('car-'+k).value);
    for(const view of ['front','rear']){const file=selectedPhoto(view);if(file)data[view]=await compress(file)}
    const car=I.clean(data);if(!car)throw Error('Revisá los campos obligatorios y sus valores.');
    const next=editing?records.map(x=>x.id===id?car:x):[...records,car];
@@ -72,9 +73,10 @@
   const id=button.dataset.edit||button.dataset.toggle||button.dataset.delete,car=records.find(x=>x.id===id);if(!car)return;
   if(button.dataset.edit)open(car);
   else if(button.dataset.toggle)commit(records.map(c=>c.id===id?{...c,active:!c.active}:c),car.active?'Vehículo ocultado.':'Vehículo publicado.');
-  else if(button.dataset.delete&&confirm('¿Eliminar '+car.brand+' '+car.model+' de esta demo?'))commit(records.filter(c=>c.id!==id),'Vehículo eliminado.');
+  else if(button.dataset.delete&&confirm('¿Eliminar '+name(car)+' de esta demo?'))commit(records.filter(c=>c.id!==id),'Vehículo eliminado.');
  });
  $('reset-demo').addEventListener('click',()=>{if(confirm('¿Restablecer el catálogo original de 65 autos? Se perderán los cambios guardados solo en este navegador.')){try{records=I.reset();$('admin-brand').value='';$('admin-search').value='';$('admin-status').value='';render();report('Catálogo original restaurado.')}catch(e){report('No se pudo restablecer la demo.')}}});
  window.addEventListener('storage',e=>{if(e.key===I.key||e.key===null){records=I.load();render()}});
  render();
 })();
+
