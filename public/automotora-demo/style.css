@@ -372,12 +372,14 @@ html[data-theme=light] .header.is-scrolled{border-color:rgba(16,24,39,.42);box-s
 }
 /* Final card elevation. The white dark-mode and gray light-mode shadows
    retain the approved 5px horizontal offset. */
+.vehicle{--card-shadow-rgb:255,255,255;--card-hover-outline:#ffffff30;box-shadow:5px 16px 35px rgba(var(--card-shadow-rgb),.21),5px 4px 12px rgba(var(--card-shadow-rgb),.12),inset 0 0 0 1px #ffffff55}
+.vehicle:hover,.vehicle:focus-within{box-shadow:5px 20px 44px rgba(var(--card-shadow-rgb),.26),5px 5px 15px rgba(var(--card-shadow-rgb),.15),0 0 0 1px var(--card-hover-outline)}
 html:not([data-theme="light"]) .vehicles{gap:44px;padding:6px 8px 16px}
-html:not([data-theme="light"]) .vehicle{background:#1e293b;border:1px solid #7389ac;box-shadow:5px 15px 20px -5px rgba(255,255,255,.76),5px 30px 34px -13px rgba(255,255,255,.60),5px 0 22px 2px rgba(255,255,255,.27),inset 0 1px 0 rgba(255,255,255,.18)}
-html:not([data-theme="light"]) .vehicle:hover,html:not([data-theme="light"]) .vehicle:focus-within{border-color:#91b6ff;box-shadow:5px 18px 25px -5px rgba(255,255,255,.86),5px 34px 40px -13px rgba(255,255,255,.67),5px 0 25px 3px rgba(255,255,255,.34)}
+html:not([data-theme="light"]) .vehicle{background:#1e293b;border:1px solid #7389ac}
+html:not([data-theme="light"]) .vehicle:hover,html:not([data-theme="light"]) .vehicle:focus-within{border-color:#91b6ff}
 html:not([data-theme="light"]) .vehicle .specs{border-color:#526581}
-html[data-theme="light"] .vehicle{background:#fff;border-color:#a7b4c6;box-shadow:5px 16px 35px rgba(65,65,65,.21),5px 4px 12px rgba(65,65,65,.12),inset 0 0 0 1px #ffffff55}
-html[data-theme="light"] .vehicle:hover,html[data-theme="light"] .vehicle:focus-within{border-color:#175dff;box-shadow:5px 20px 44px rgba(65,65,65,.26),5px 5px 15px rgba(65,65,65,.15),0 0 0 1px #80808030}
+html[data-theme="light"] .vehicle{background:#fff;border-color:#a7b4c6;--card-shadow-rgb:65,65,65;--card-hover-outline:#80808030}
+html[data-theme="light"] .vehicle:hover,html[data-theme="light"] .vehicle:focus-within{border-color:#175dff}
 html[data-theme="light"] .vehicle .specs{border-color:#c4cedb}
 @media(max-width:640px) {
   html:not([data-theme="light"]) .vehicles{gap:46px;padding:4px 8px 20px}
