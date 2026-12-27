@@ -211,3 +211,7 @@ html:not([data-theme="light"]) .vehicle:hover,html:not([data-theme="light"]) .ve
  html:not([data-theme="light"]) .vehicles{gap:46px;padding:4px 8px 20px}
  html:not([data-theme="light"]) .vehicle-top{flex-wrap:wrap}
 }
+
+/* The card photograph is also a keyboard-accessible entry to its vehicle detail. */
+.vehicle-image .photo-open{position:absolute;inset:0;z-index:5;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer}
+.vehicle-image .photo-open:focus-visible{outline:3px solid var(--lightblue);outline-offset:-4px}
