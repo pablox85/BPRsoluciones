@@ -48,7 +48,13 @@ const nextConfig: NextConfig = {
         { key: "X-Robots-Tag", value: "noindex" },
         { key: "Content-Security-Policy", value: previewScriptCsp },
       ],
-    }];
+    }, ...["/demoautomotora/:path*", "/automotora-demo/:path*"].map(source => ({
+      source,
+      headers: [
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        { key: "Content-Security-Policy", value: `${baseCsp}; script-src 'self'; script-src-attr 'none'; worker-src 'self' blob:` },
+      ],
+    }))];
   },
   allowedDevOrigins: ["192.168.1.14"],
   turbopack: {
