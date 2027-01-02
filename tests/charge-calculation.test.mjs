@@ -2,25 +2,23 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { estimateCharge } from "../src/app/autoelectrico/calculation.ts";
 
-const base = { kWh: 20, finalPercent: 79, idleMinutes: 0, profile: "particular", uteCard: true, period: "enero-marzo" };
-const calc = (changes = {}) => estimateCharge({ ...base, ...changes });
+const initial = { kWh: 20, idleMinutes: 0, energyDiscount: 0, baseDiscount: 0 };
+const calc = (changes = {}) => estimateCharge({ ...initial, ...changes });
 const rounded = n => Math.round(n * 100) / 100;
 
-test("particular: base 50% antes del 80%, sin IVA adicional", () => {
-  assert.equal(calc().total, 377.5);
-  assert.equal(calc({ finalPercent: 80 }).total, 447);
+test("sin descuentos: no añade IVA ni bonificaciones automáticas", () => {
+  assert.equal(calc().total, 447);
 });
 
-test("beneficio profesional requiere tarjeta UTE habilitada", () => {
-  assert.equal(rounded(calc({ profile: "aplicaciones", finalPercent: 95 }).total), 184.8);
-  assert.equal(calc({ profile: "taxi", uteCard: false }).total, 377.5);
+test("descuentos de energía y cargo base son independientes", () => {
+  assert.equal(calc({ baseDiscount: 0.5 }).total, 377.5);
+  assert.equal(rounded(calc({ energyDiscount: 0.4, baseDiscount: 1 }).total), 184.8);
+  assert.equal(rounded(calc({ energyDiscount: 0.4, baseDiscount: 0 }).total), 323.8);
 });
 
-test("desde abril el cargo base de apps depende del 80%", () => {
-  const profile = "aplicaciones", period = "abril-diciembre";
-  assert.equal(calc({ profile, period, finalPercent: 80 }).base, 0);
-  assert.equal(calc({ profile, period, finalPercent: 81 }).base, 139);
-  assert.equal(calc({ profile: "taxi", period, finalPercent: 100 }).base, 0);
+test("porcentajes arbitrarios permiten comprobar cualquier factura", () => {
+  assert.equal(rounded(calc({ energyDiscount: 0.25, baseDiscount: 0.15 }).total), 349.15);
+  assert.equal(calc({ energyDiscount: 1, baseDiscount: 1 }).total, 0);
 });
 
 test("tolerancia de conexión sin carga de diez minutos", () => {

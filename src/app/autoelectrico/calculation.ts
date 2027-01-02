@@ -5,33 +5,17 @@ export const tariff = {
   freeIdleMinutes: 10,
 } as const;
 
-export type Profile = "particular" | "taxi" | "aplicaciones";
-export type Period = "enero-marzo" | "abril-diciembre";
-
 export function estimateCharge({
   kWh,
-  finalPercent,
   idleMinutes,
-  profile,
-  uteCard,
-  period,
+  energyDiscount,
+  baseDiscount,
 }: {
   kWh: number;
-  finalPercent: number;
   idleMinutes: number;
-  profile: Profile;
-  uteCard: boolean;
-  period: Period;
+  energyDiscount: number;
+  baseDiscount: number;
 }) {
-  const eligible = profile !== "particular" && uteCard;
-  const energyDiscount = eligible ? 0.4 : 0;
-  const baseDiscount =
-    eligible &&
-    (profile === "taxi" || period === "enero-marzo" || finalPercent <= 80)
-      ? 1
-      : finalPercent < 80
-        ? 0.5
-        : 0;
   const energy = kWh * tariff.energy * (1 - energyDiscount);
   const base = tariff.base * (1 - baseDiscount);
   const billableIdleMinutes = Math.max(0, idleMinutes - tariff.freeIdleMinutes);
