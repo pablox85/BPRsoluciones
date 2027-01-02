@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { estimateCharge, chargeDiscounts } from "../src/app/autoelectrico/calculation.ts";
 
-const initial = { kWh: 20, idleMinutes: 0, energyDiscount: 0, baseDiscount: 0 };
+const initial = { kWh: 20, idleCharge: 0, energyDiscount: 0, baseDiscount: 0 };
 const calc = (changes = {}) => estimateCharge({ ...initial, ...changes });
 const rounded = n => Math.round(n * 100) / 100;
 
@@ -22,8 +22,13 @@ test("porcentajes arbitrarios permiten comprobar cualquier factura", () => {
 });
 
 test("tolerancia de conexión sin carga de diez minutos", () => {
-  assert.equal(calc({ idleMinutes: 10 }).idle, 0);
-  assert.equal(calc({ idleMinutes: 12 }).idle, 31);
+  assert.equal(calc({ idleCharge: 0 }).billableIdleMinutes, 0);
+  assert.equal(calc({ idleCharge: 0 }).totalIdleMinutes, null);
+  assert.equal(calc({ idleCharge: 31 }).idle, 31);
+  assert.equal(calc({ idleCharge: 31 }).billableIdleMinutes, 2);
+  assert.equal(calc({ idleCharge: 31 }).totalIdleMinutes, 12);
+  assert.equal(calc({ idleCharge: 31 }).total, 478);
+  assert.equal(calc({ idleCharge: 7.75 }).totalIdleMinutes, 10.5);
 });
 
 test("particulares: 50% del cargo base solo por debajo del 80%", () => {

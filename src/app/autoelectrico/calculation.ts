@@ -13,21 +13,22 @@ export function chargeDiscounts(profile: "particular" | "profesional", finalBatt
 
 export function estimateCharge({
   kWh,
-  idleMinutes,
+  idleCharge,
   energyDiscount,
   baseDiscount,
 }: {
   kWh: number;
-  idleMinutes: number;
+  idleCharge: number;
   energyDiscount: number;
   baseDiscount: number;
 }) {
   const energy = kWh * tariff.energy * (1 - energyDiscount);
   const base = tariff.base * (1 - baseDiscount);
-  const billableIdleMinutes = Math.max(0, idleMinutes - tariff.freeIdleMinutes);
-  const idle = billableIdleMinutes * tariff.idle;
+  const idle = idleCharge;
+  const billableIdleMinutes = idle / tariff.idle;
+  const totalIdleMinutes = idle > 0 ? billableIdleMinutes + tariff.freeIdleMinutes : null;
   const total = energy + base + idle;
   const savings = kWh * tariff.energy + tariff.base + idle - total;
 
-  return { energy, base, idle, total, savings, baseDiscount, energyDiscount, billableIdleMinutes };
+  return { energy, base, idle, total, savings, baseDiscount, energyDiscount, billableIdleMinutes, totalIdleMinutes };
 }

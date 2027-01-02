@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BatteryCharging, Zap, Info, ArrowUpRight, Clock3, Calculator, ReceiptText, X } from "lucide-react";
 import { estimateCharge, chargeDiscounts, tariff } from "./calculation";
+import styles from "./ChargeCalculator.module.css";
 
 const currency = new Intl.NumberFormat("es-UY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money = (value: number) => "$ " + currency.format(value);
@@ -57,7 +58,7 @@ export function ChargeCalculator() {
   const [submitted, setSubmitted] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const inputValid = profile !== "" && valid(metered, 0.01, 500) && valid(final, 0, 100) && valid(idle, 0, 10080);
+  const inputValid = profile !== "" && valid(metered, 0.01, 500) && valid(final, 0, 100) && valid(idle, 0, 10080 * tariff.idle);
   const kWh = Number(metered);
   const discounts = profile ? chargeDiscounts(profile, Number(final)) : null;
 
@@ -66,7 +67,7 @@ export function ChargeCalculator() {
     setSubmitted(true);
     if (!inputValid || !discounts) return;
     setResult({
-      ...estimateCharge({ kWh, idleMinutes: Number(idle), ...discounts }),
+      ...estimateCharge({ kWh, idleCharge: Number(idle), ...discounts }),
       kWh,
     });
     dialog.current?.showModal();
@@ -95,8 +96,8 @@ export function ChargeCalculator() {
           <div className="min-w-0 space-y-7">
             <div>
               <StepTitle number="2">Tiempo sin cargar <Clock3 size={18} className="text-neon-mint" aria-hidden="true" /></StepTitle>
-              <NumericField label="Minutos conectado sin cargar" unit="min" value={idle} onChange={setIdle} min={0} max={10080} step="1" />
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">Los primeros 10 minutos no se cobran.</p>
+              <NumericField label="Importe cobrado sin cargar" unit="$" value={idle} onChange={setIdle} min={0} max={10080 * tariff.idle} />
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">Ingresá el importe con IVA. Los primeros 10 minutos no se cobran.</p>
             </div>
           </div>
         </div>
@@ -119,7 +120,7 @@ export function ChargeCalculator() {
             <p className="mt-1 text-xs text-slate-400">{profile === "profesional" ? "Beneficio habilitado con tarjeta UTE. Para Uber y Cabify, estas condiciones rigen de enero a marzo de 2027." : "Particulares: 50% de descuento en el cargo base si finalizás la carga por debajo del 80%."}</p>
           </div>
         )}
-        {submitted && !inputValid && <p role="alert" className="mt-5 rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">{profile === "" ? "Seleccioná Particular o Uber / Cabify / Taxi para calcular." : "Revisá los datos: energía positiva, batería final entre 0 y 100% y minutos sin carga válidos."}</p>}
+        {submitted && !inputValid && <p role="alert" className="mt-5 rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">{profile === "" ? "Seleccioná Particular o Uber / Cabify / Taxi para calcular." : "Revisá los datos: energía positiva, batería final entre 0 y 100% e importe sin carga válido."}</p>}
         <button type="submit" className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-neon-mint px-5 py-4 text-base font-extrabold text-ink-950 shadow-glow transition hover:bg-emerald-200 active:scale-[0.99] motion-reduce:transition-none">
           <Calculator size={21} aria-hidden="true" /> Calcular
         </button>
@@ -127,7 +128,7 @@ export function ChargeCalculator() {
 
       <dialog ref={dialog} aria-labelledby="charge-result-title"
         onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-neon-mint/25 bg-[#101f22] p-0 text-white shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm">
+        className={`${styles.dialog} m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-neon-mint/25 bg-[#101f22] p-0 text-white shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm`}>
         <div className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 id="charge-result-title" className="flex items-center gap-2 text-xl font-bold"><ReceiptText size={22} className="text-neon-mint" aria-hidden="true" /> Detalle de la carga</h2>
@@ -152,7 +153,15 @@ export function ChargeCalculator() {
                   <div className="mt-1 flex justify-between gap-3 text-sm font-bold"><dt>Subtotal cargo base</dt><dd>{money(result.base)}</dd></div>
                 </div>
                 <div className="py-3">
-                  <Line label={`Tiempo sin carga · ${result.billableIdleMinutes} min`} value={result.idle} />
+                  <Line label="Importe por tiempo sin carga" value={result.idle} />
+                  <div className="flex justify-between gap-3 py-1.5 text-sm text-slate-300">
+                    <dt>Minutos cobrados (estimados)</dt>
+                    <dd className="shrink-0 font-semibold tabular-nums">{currency.format(result.billableIdleMinutes)} min</dd>
+                  </div>
+                  <div className="flex justify-between gap-3 py-1.5 text-sm font-bold">
+                    <dt>Tiempo total sin cargar (estimado)</dt>
+                    <dd className="shrink-0 tabular-nums">{result.totalIdleMinutes === null ? "0–10 min" : currency.format(result.totalIdleMinutes) + " min"}</dd>
+                  </div>
                 </div>
                 <div className="pt-3">
                   <Line label="Total sin descuentos" value={result.total + result.savings} />
