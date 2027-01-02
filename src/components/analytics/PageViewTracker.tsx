@@ -7,7 +7,7 @@ declare global {
   interface Window {
     gtag?: (
       command: "event",
-      eventName: "page_view",
+      eventName: "page_view" | "ev_charge_calculated",
       parameters: {
         page_path: string;
         page_location: string;

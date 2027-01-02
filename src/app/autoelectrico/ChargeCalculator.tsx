@@ -71,6 +71,11 @@ export function ChargeCalculator() {
       kWh,
     });
     dialog.current?.showModal();
+    window.gtag?.("event", "ev_charge_calculated", {
+      page_path: window.location.pathname,
+      page_location: window.location.href,
+      page_title: document.title,
+    });
   }
 
   return (
