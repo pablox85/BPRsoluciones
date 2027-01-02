@@ -18,7 +18,10 @@ function NumericField({ label, value, onChange, min, max, unit, step = "any" }: 
       {label}
       <span className="mt-2 flex items-center gap-2 rounded-xl border border-white/15 bg-[#071014] px-3 focus-within:border-neon-mint focus-within:ring-1 focus-within:ring-neon-mint">
         <input className="min-w-0 w-full bg-transparent py-3 text-lg font-bold tabular-nums text-white outline-none focus-visible:outline-none"
-          type="number" min={min} max={max} step={step} required inputMode={step === "1" ? "numeric" : "decimal"} value={value} onChange={(e) => onChange(e.target.value)} />
+          type="number" min={min} max={max} step={step} required inputMode={step === "1" ? "numeric" : "decimal"} value={value}
+          onFocus={() => { if (value === "0") onChange(""); }}
+          onBlur={() => { if (min === 0 && value === "") onChange("0"); }}
+          onChange={(e) => onChange(e.target.value.replace(/^0+(?=\d)/, ""))} />
         <span aria-hidden="true" className="shrink-0 text-sm text-slate-400">{unit}</span>
       </span>
     </label>
