@@ -1,4 +1,5 @@
 import posthog from "posthog-js";
+import { maskReplayInput } from "./src/lib/analytics/replay-privacy";
 
 const projectToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
@@ -18,6 +19,7 @@ if (!projectToken || !host) {
     api_host: host,
     defaults: "2026-01-30",
     capture_exceptions: true,
+    session_recording: { maskAllInputs: true, maskInputFn: maskReplayInput },
     debug: process.env.NODE_ENV === "development",
   });
 }
