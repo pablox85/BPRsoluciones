@@ -49,6 +49,7 @@ const files = [
   "preguntas-frecuentes.html",
   "blog.html",
   "contacto.html",
+  "autoelectrico.html",
   ...articles,
 ];
 const nodesOf = (html) =>

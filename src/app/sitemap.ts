@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/preguntas-frecuentes",
     "/blog",
     "/contacto",
+    "/autoelectrico",
     ...blogArticles.map((article) => `/blog/${article.slug}`),
   ];
   return pages.map((path) => ({
