@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { estimateCharge } from "../src/app/autoelectrico/calculation.ts";
+import { estimateCharge, chargeDiscounts } from "../src/app/autoelectrico/calculation.ts";
 
 const initial = { kWh: 20, idleMinutes: 0, energyDiscount: 0, baseDiscount: 0 };
 const calc = (changes = {}) => estimateCharge({ ...initial, ...changes });
@@ -24,4 +24,16 @@ test("porcentajes arbitrarios permiten comprobar cualquier factura", () => {
 test("tolerancia de conexión sin carga de diez minutos", () => {
   assert.equal(calc({ idleMinutes: 10 }).idle, 0);
   assert.equal(calc({ idleMinutes: 12 }).idle, 31);
+});
+
+test("particulares: 50% del cargo base solo por debajo del 80%", () => {
+  assert.equal(calc({ ...chargeDiscounts("particular", 79) }).total, 377.5);
+  assert.equal(calc({ ...chargeDiscounts("particular", 80) }).total, 447);
+  assert.equal(calc({ ...chargeDiscounts("particular", 100) }).total, 447);
+});
+
+test("Uber, Cabify y Taxi: 100% cargo base y 40% energía", () => {
+  for (const finalBattery of [79, 80, 100]) {
+    assert.equal(rounded(calc(chargeDiscounts("profesional", finalBattery)).total), 184.8);
+  }
 });

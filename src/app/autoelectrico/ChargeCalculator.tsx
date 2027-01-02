@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { BatteryCharging, Zap, Info, ArrowUpRight, Clock3, Calculator, ReceiptText, Percent, X } from "lucide-react";
-import { estimateCharge, tariff } from "./calculation";
+import { BatteryCharging, Zap, Info, ArrowUpRight, Clock3, Calculator, ReceiptText, X } from "lucide-react";
+import { estimateCharge, chargeDiscounts, tariff } from "./calculation";
 
 const currency = new Intl.NumberFormat("es-UY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money = (value: number) => "$ " + currency.format(value);
@@ -49,11 +49,7 @@ function Line({ label, value, discount = false }: { label: string; value: number
 type ChargeResult = ReturnType<typeof estimateCharge> & { kWh: number };
 
 export function ChargeCalculator() {
-  const [energyDiscount, setEnergyDiscount] = useState("0");
-  const [baseDiscount, setBaseDiscount] = useState("0");
-  const [mode, setMode] = useState<"bateria" | "kwh">("bateria");
-  const [capacity, setCapacity] = useState("38");
-  const [initial, setInitial] = useState("20");
+  const [profile, setProfile] = useState<"particular" | "profesional" | "">("");
   const [final, setFinal] = useState("79");
   const [metered, setMetered] = useState("20");
   const [idle, setIdle] = useState("0");
@@ -61,18 +57,16 @@ export function ChargeCalculator() {
   const [submitted, setSubmitted] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const energyValid = mode === "bateria"
-    ? valid(capacity, 1, 500) && valid(initial, 0, 99) && valid(final, 0, 100) && Number(final) > Number(initial)
-    : valid(metered, 0.01, 500);
-  const inputValid = energyValid && valid(idle, 0, 10080) && valid(energyDiscount, 0, 100) && valid(baseDiscount, 0, 100);
-  const kWh = mode === "bateria" ? Number(capacity) * (Number(final) - Number(initial)) / 100 : Number(metered);
+  const inputValid = profile !== "" && valid(metered, 0.01, 500) && valid(final, 0, 100) && valid(idle, 0, 10080);
+  const kWh = Number(metered);
+  const discounts = profile ? chargeDiscounts(profile, Number(final)) : null;
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(true);
-    if (!inputValid) return;
+    if (!inputValid || !discounts) return;
     setResult({
-      ...estimateCharge({ kWh, idleMinutes: Number(idle), energyDiscount: Number(energyDiscount) / 100, baseDiscount: Number(baseDiscount) / 100 }),
+      ...estimateCharge({ kWh, idleMinutes: Number(idle), ...discounts }),
       kWh,
     });
     dialog.current?.showModal();
@@ -85,7 +79,7 @@ export function ChargeCalculator() {
           <Zap size={15} aria-hidden="true" /> Herramienta gratuita de BPR
         </div>
         <h1 className="text-3xl font-bold leading-tight sm:text-5xl">Calculadora de carga <span className="text-neon-mint">eléctrica</span></h1>
-        <p className="mt-3 text-base text-slate-300 sm:text-lg">Ingresá los datos de tu carga, elegí los descuentos y comprobá el costo en segundos.</p>
+        <p className="mt-3 text-base text-slate-300 sm:text-lg">Ingresá los kWh cargados y el porcentaje final de batería, y seleccioná tu tipo de carga.</p>
         <p className="mt-3 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-300"><BatteryCharging size={17} className="text-neon-mint" aria-hidden="true" /> UTE · Carga rápida (DC) · 2027 · IVA incluido</p>
       </div>
 
@@ -93,62 +87,39 @@ export function ChargeCalculator() {
         <div className="grid gap-7 lg:grid-cols-2 lg:gap-9">
           <div className="min-w-0">
             <StepTitle number="1">Energía de la carga</StepTitle>
-            <fieldset className="mb-4">
-              <legend className="sr-only">Cómo calcular la energía</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {(["bateria", "kwh"] as const).map((value) => {
-                  const Icon = value === "bateria" ? BatteryCharging : Zap;
-                  return (
-                    <label key={value} className={`flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-xl border p-3 text-center text-sm font-semibold focus-within:ring-2 focus-within:ring-neon-mint ${mode === value ? "border-neon-mint bg-neon-mint/10 text-neon-mint" : "border-white/15 text-slate-300"}`}>
-                      <input className="sr-only" type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} />
-                      <Icon size={23} aria-hidden="true" />
-                      {value === "bateria" ? "Por batería (%)" : "Por kWh cargados"}
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-            {mode === "bateria" ? (
-              <div className="space-y-4">
-                <NumericField label="Capacidad útil de la batería" unit="kWh" value={capacity} onChange={setCapacity} min={1} max={500} />
-                <div className="grid grid-cols-2 gap-3">
-                  <NumericField label="Batería inicial" unit="%" value={initial} onChange={setInitial} min={0} max={99} step="1" />
-                  <NumericField label="Batería final" unit="%" value={final} onChange={setFinal} min={1} max={100} step="1" />
-                </div>
-                {energyValid && (
-                  <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                    <div className="mb-2 flex justify-between text-xs font-semibold text-slate-300"><span>{initial}% inicial</span><span className="text-neon-mint">{final}% final</span></div>
-                    <div className="relative h-3 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                      <div className="absolute inset-y-0 left-0 bg-slate-500" style={{ width: initial + "%" }} />
-                      <div className="absolute inset-y-0 bg-neon-mint motion-safe:transition-all motion-safe:duration-200" style={{ left: initial + "%", width: Number(final) - Number(initial) + "%" }} />
-                    </div>
-                    <p className="mt-2 text-sm font-semibold text-white">Energía estimada: <span className="text-neon-mint">{currency.format(kWh)} kWh</span></p>
-                  </div>
-                )}
-                <p className="text-xs text-slate-400">La estimación por batería no incluye pérdidas de carga.</p>
-              </div>
-            ) : (
+            <div className="space-y-4">
               <NumericField label="Energía cargada (kWh)" unit="kWh" value={metered} onChange={setMetered} min={0.01} max={500} />
-            )}
+              <NumericField label="Batería final" unit="%" value={final} onChange={setFinal} min={0} max={100} step="1" />
+            </div>
           </div>
-
           <div className="min-w-0 space-y-7">
             <div>
-              <StepTitle number="2">Descuentos manuales <Percent size={18} className="text-neon-mint" aria-hidden="true" /></StepTitle>
-              <div className="grid grid-cols-2 gap-3">
-                <NumericField label="Energía (%)" unit="%" value={energyDiscount} onChange={setEnergyDiscount} min={0} max={100} />
-                <NumericField label="Cargo base (%)" unit="%" value={baseDiscount} onChange={setBaseDiscount} min={0} max={100} />
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">Independientes entre sí. No se aplica ningún descuento automático.</p>
-            </div>
-            <div>
-              <StepTitle number="3">Tiempo sin cargar <Clock3 size={18} className="text-neon-mint" aria-hidden="true" /></StepTitle>
+              <StepTitle number="2">Tiempo sin cargar <Clock3 size={18} className="text-neon-mint" aria-hidden="true" /></StepTitle>
               <NumericField label="Minutos conectado sin cargar" unit="min" value={idle} onChange={setIdle} min={0} max={10080} step="1" />
               <p className="mt-2 text-xs leading-relaxed text-slate-400">Los primeros 10 minutos no se cobran.</p>
             </div>
           </div>
         </div>
-        {submitted && !inputValid && <p role="alert" className="mt-5 rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">Revisá los datos: descuentos entre 0 y 100%, energía positiva y porcentaje final mayor al inicial si calculás por batería.</p>}
+        <fieldset className="mt-7">
+          <legend className="mb-2 text-sm font-semibold text-slate-200">Tipo de carga (obligatorio)</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["particular", "profesional"] as const).map((value) => (
+              <label key={value} className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-3 text-center text-sm font-semibold focus-within:ring-2 focus-within:ring-neon-mint ${profile === value ? "border-neon-mint bg-neon-mint/10 text-neon-mint" : "border-white/15 text-slate-300"}`}>
+                <input className="sr-only" type="radio" name="profile" required checked={profile === value} onChange={() => setProfile(value)} />
+                {value === "particular" ? "Particular" : "Uber / Cabify / Taxi"}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {profile && discounts && valid(final, 0, 100) && (
+          <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
+            <p className="text-sm font-semibold text-slate-300">
+              {profile === "profesional" ? "100% de descuento en el cargo base y 40% en energía" : discounts.baseDiscount > 0 ? "50% de descuento en el cargo base" : "Cargo base sin descuento"}
+            </p>
+            <p className="mt-1 text-xs text-slate-400">{profile === "profesional" ? "Beneficio habilitado con tarjeta UTE. Para Uber y Cabify, estas condiciones rigen de enero a marzo de 2027." : "Particulares: 50% de descuento en el cargo base si finalizás la carga por debajo del 80%."}</p>
+          </div>
+        )}
+        {submitted && !inputValid && <p role="alert" className="mt-5 rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">{profile === "" ? "Seleccioná Particular o Uber / Cabify / Taxi para calcular." : "Revisá los datos: energía positiva, batería final entre 0 y 100% y minutos sin carga válidos."}</p>}
         <button type="submit" className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-neon-mint px-5 py-4 text-base font-extrabold text-ink-950 shadow-glow transition hover:bg-emerald-200 active:scale-[0.99] motion-reduce:transition-none">
           <Calculator size={21} aria-hidden="true" /> Calcular
         </button>
@@ -172,7 +143,7 @@ export function ChargeCalculator() {
               <dl className="divide-y divide-white/10">
                 <div className="pb-3">
                   <Line label={`Energía · ${currency.format(result.kWh)} kWh × ${money(tariff.energy)}`} value={result.kWh * tariff.energy} />
-                  <Line label={`Descuento energía (${currency.format(result.energyDiscount * 100)}%)`} value={result.kWh * tariff.energy - result.energy} discount />
+                  {result.energyDiscount > 0 && <Line label={`Descuento energía (${currency.format(result.energyDiscount * 100)}%)`} value={result.kWh * tariff.energy - result.energy} discount />}
                   <div className="mt-1 flex justify-between gap-3 text-sm font-bold"><dt>Subtotal energía</dt><dd>{money(result.energy)}</dd></div>
                 </div>
                 <div className="py-3">
@@ -189,7 +160,7 @@ export function ChargeCalculator() {
                   <div className="mt-2 flex justify-between gap-3 border-t border-white/10 pt-3 text-lg font-extrabold text-neon-mint"><dt>Total a pagar</dt><dd>{money(result.total)}</dd></div>
                 </div>
               </dl>
-              <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-400"><Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> Estimación con las tarifas redondeadas de UTE y los descuentos ingresados. El importe real puede variar.</p>
+              <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-400"><Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> Estimación con las tarifas redondeadas de UTE. El importe real puede variar.</p>
             </>
           )}
           <button type="button" onClick={() => dialog.current?.close()} className="mt-5 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold hover:bg-white/10">Volver a calcular</button>
