@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BatteryCharging, Zap, Info, ArrowUpRight, Clock3, Calculator, ReceiptText, X } from "lucide-react";
 import { estimateCharge, chargeDiscounts, tariff } from "./calculation";
@@ -81,6 +82,7 @@ export function ChargeCalculator() {
       kWh,
     });
     dialog.current?.showModal();
+    posthog.capture("ev_charge_calculated");
     window.gtag?.("event", "ev_charge_calculated", {
       page_path: window.location.pathname,
       page_location: window.location.href,
@@ -136,7 +138,7 @@ export function ChargeCalculator() {
           </div>
         )}
         {submitted && !inputValid && <p role="alert" className="mt-5 rounded-lg border border-amber-400/30 p-3 text-sm text-amber-200">{profile === "" ? "Seleccioná Particular o Uber / Cabify / Taxi para calcular." : "Revisá los datos: energía positiva, batería final entre 0 y 100% e importe sin carga válido."}</p>}
-        <button type="submit" className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-neon-mint px-5 py-4 text-base font-extrabold text-ink-950 shadow-glow transition hover:bg-emerald-200 active:scale-[0.99] motion-reduce:transition-none">
+        <button type="submit" onClick={() => posthog.capture("ev_calculate_clicked")} className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-neon-mint px-5 py-4 text-base font-extrabold text-ink-950 shadow-glow transition hover:bg-emerald-200 active:scale-[0.99] motion-reduce:transition-none">
           <Calculator size={21} aria-hidden="true" /> Calcular
         </button>
       </form>
