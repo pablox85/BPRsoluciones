@@ -56,11 +56,21 @@ export function ChargeCalculator() {
   const [idle, setIdle] = useState("0");
   const [result, setResult] = useState<ChargeResult | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [closing, setClosing] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
   const inputValid = profile !== "" && valid(metered, 0.01, 500) && valid(final, 0, 100) && valid(idle, 0, 10080 * tariff.idle);
   const kWh = Number(metered);
   const discounts = profile ? chargeDiscounts(profile, Number(final)) : null;
+
+  function closeModal() {
+    if (closing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      dialog.current?.close();
+    } else {
+      setClosing(true);
+    }
+  }
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -132,12 +142,17 @@ export function ChargeCalculator() {
       </form>
 
       <dialog ref={dialog} aria-labelledby="charge-result-title"
-        onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}
-        className={`${styles.dialog} m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-neon-mint/25 bg-[#101f22] p-0 text-white shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm`}>
+        onClick={(event) => { if (event.target === event.currentTarget) closeModal(); }}
+        onCancel={(event) => { event.preventDefault(); closeModal(); }}
+        onClose={() => setClosing(false)}
+        onAnimationEnd={(event) => {
+          if (closing && event.target === event.currentTarget && !event.nativeEvent.pseudoElement) dialog.current?.close();
+        }}
+        className={`${styles.dialog} ${closing ? styles.closing : ""} m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-neon-mint/25 bg-[#101f22] p-0 text-white shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm`}>
         <div className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 id="charge-result-title" className="flex items-center gap-2 text-xl font-bold"><ReceiptText size={22} className="text-neon-mint" aria-hidden="true" /> Detalle de la carga</h2>
-            <button type="button" aria-label="Cerrar detalle" onClick={() => dialog.current?.close()} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/10"><X size={22} aria-hidden="true" /></button>
+            <button type="button" aria-label="Cerrar detalle" onClick={closeModal} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/10"><X size={22} aria-hidden="true" /></button>
           </div>
           {result && (
             <>
@@ -177,7 +192,7 @@ export function ChargeCalculator() {
               <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-400"><Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> Estimación con las tarifas redondeadas de UTE. El importe real puede variar.</p>
             </>
           )}
-          <button type="button" onClick={() => dialog.current?.close()} className="mt-5 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold hover:bg-white/10">Volver a calcular</button>
+          <button type="button" onClick={closeModal} className="mt-5 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold hover:bg-white/10">Volver a calcular</button>
         </div>
       </dialog>
 

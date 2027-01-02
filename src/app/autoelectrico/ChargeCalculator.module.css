@@ -1,11 +1,29 @@
 @media (prefers-reduced-motion: no-preference) {
-  .dialog[open],
+  .dialog[open] {
+    animation: pushIn 320ms ease-out both;
+  }
   .dialog[open]::backdrop {
     animation: fadeIn 320ms ease-out both;
+  }
+  .dialog[open].closing {
+    animation: pushOut 320ms ease-in both;
+  }
+  .dialog[open].closing::backdrop {
+    animation: fadeIn 320ms ease-in reverse both;
   }
 }
 
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes pushIn {
+  from { transform: translateX(100vw); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes pushOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100vw); opacity: 0; }
 }
